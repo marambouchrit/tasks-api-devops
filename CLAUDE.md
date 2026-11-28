@@ -1,0 +1,67 @@
+# CLAUDE.md — DevOps project (Tasks API)
+
+Individual university DevOps project: a small REST API taken end to end through
+Git workflow, CI/CD, Docker, observability, security scanning and Kubernetes.
+
+- Full plan, per-phase tasks, verify checks and evidence: **docs/ROADMAP.md**
+- GitHub issues and acceptance criteria: **docs/ISSUES.md**
+- Automated status check: **`.\scripts\verify.ps1`** (or `-Phase N`)
+
+Grading: backend < 150 lines 10% · GitHub workflow (issues, PRs, peer review) 10% ·
+CI/CD 15% · containerization (Dockerfile, image, Compose) 10% · observability 15% ·
+security SAST + DAST 10% · Kubernetes 10% · report + presentation + Q&A 20%.
+
+Machine: **Windows, PowerShell**. Give PowerShell commands (use `curl.exe`, not
+the `curl` alias, when showing HTTP calls).
+
+## Stack (agreed, do not change without asking)
+Python 3.12 + FastAPI + Uvicorn · pytest + pytest-cov · ruff · Docker
+(multi-stage, non-root) · Docker Compose · GitHub Actions · Docker Hub ·
+Prometheus + Grafana · OpenTelemetry + Jaeger · JSON logs · Semgrep + Bandit +
+Trivy (SAST) · OWASP ZAP (DAST) · kind (local + CI).
+
+## Hard rules
+1. `app/main.py` stays **under 150 lines**. Observability code goes in
+   `app/observability.py`.
+2. **One issue = one branch = one PR.** Never commit features to `main`.
+   PR description contains `Closes #N`, a summary, and how it was tested.
+3. Before every commit: `ruff check .` and `pytest` must pass.
+4. Update README.md in the same PR as the feature it documents.
+5. Never commit secrets (`.env`, tokens). Docker Hub credentials live only in
+   GitHub secrets.
+
+## No-invention rules (most important)
+- **Never mark a task done without running its Verify check** from
+  docs/ROADMAP.md in this session and seeing the expected output.
+- Report the **actual command output** (or the relevant lines). If a check was
+  not run, or could not run (tool missing, Docker not started, no network),
+  say so explicitly and leave the box unchecked.
+- Save the proof in `docs/evidence/` with the file name the roadmap gives.
+  Screenshots must be taken by the user — ask for them, never fake them.
+- Do not claim a CI run passed without `gh run list` / `gh run view` output.
+- Do not invent versions, URLs, usernames or results. Ask when unknown.
+- After each phase run `.\scripts\verify.ps1 -Phase N` and paste its summary.
+
+## Workflow per phase (what `/next-phase` does)
+1. Read docs/ROADMAP.md, find the first phase not ✅.
+2. `git checkout main; git pull; git checkout -b <branch from roadmap>`.
+3. Implement the tasks. Keep changes scoped to the phase.
+4. Run the Verify checks; save evidence.
+5. Update the roadmap checkboxes + status table (🟦 PR open).
+6. Commit with a conventional message (`feat:`, `ci:`, `docs:`, `chore:`),
+   push, open the PR with `gh pr create` (body: Closes #N, summary, test output).
+7. Stop and report: what changed, verify output, what the user must do
+   (screenshots, secrets, merge).
+After the user merges: mark the phase ✅ on `main` in the next branch.
+
+## Custom commands
+- `/next-phase` — start the next unfinished phase following the workflow above
+- `/verify [phase]` — run verify checks and report pass/fail with real output
+- `/review-pr <number>` — review a PR (yours or a classmate's) constructively
+- `/status` — summarize roadmap status vs. verify.ps1 results
+
+## Current status (keep in sync with docs/ROADMAP.md)
+- Phase 0: files ready; git repo not initialised, GitHub repo not created.
+- Phase 1: `app/main.py` (128 lines) + 14 tests (11 functions, 1 parametrized);
+  **ran locally 2026-11-28: 14 passed, 100% coverage, ruff clean** — branch/PR pending.
+- Phases 2–13: not started.
