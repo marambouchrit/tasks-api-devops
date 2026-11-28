@@ -169,7 +169,39 @@ curl.exe http://localhost:8000/metrics     # Prometheus metrics
 docker logs tasks-api                      # JSON log lines
 ```
 
-Prometheus, Grafana and Jaeger in Docker Compose: _(coming)_ in the next phase.
+### Local stack (Docker Compose)
+
+[docker-compose.yml](docker-compose.yml) starts the API with Prometheus,
+Grafana and Jaeger. Everything is configured from files in the repo: no
+clicking needed.
+
+```powershell
+docker compose up -d --build     # start the 4 services
+docker compose ps                # api, prometheus, grafana, jaeger -> running
+.\scripts\load.ps1               # send demo traffic (50 rounds; -Rounds 200 for more)
+docker compose down              # stop and remove
+```
+
+| Service | URL | What to look at |
+|---|---|---|
+| API | http://localhost:8000/docs | Swagger UI |
+| Prometheus | http://localhost:9090/targets | target `tasks-api` (`api:8000`) is **UP** |
+| Grafana | http://localhost:3000 | dashboard **Tasks API** (opens as home page, no login needed) |
+| Jaeger | http://localhost:16686 | service **tasks-api** → Find Traces |
+
+| File | Role |
+|---|---|
+| `observability/prometheus.yml` | scrapes `api:8000/metrics` every 5 s |
+| `observability/grafana/provisioning/datasources/prometheus.yml` | Prometheus data source (`uid: prometheus`) |
+| `observability/grafana/provisioning/dashboards/dashboards.yml` | loads dashboards from `observability/grafana/dashboards/` |
+| `observability/grafana/dashboards/tasks-api.json` | request rate, p95 latency, error rate, error ratio |
+| `scripts/load.ps1` | create / list / get / update / delete + 404 and 422 requests |
+
+Image versions: `prom/prometheus:v3.16.0`, `grafana/grafana:13.3.2`,
+`jaegertracing/jaeger:2.23.0`. In Compose the API gets
+`OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318`, so traces are exported to
+Jaeger. Grafana allows anonymous **read-only** access for the local demo; the
+admin login is Grafana's default (`admin` / `admin`, change it on first login).
 
 ## Security _(coming)_
 

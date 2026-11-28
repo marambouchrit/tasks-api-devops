@@ -13,8 +13,8 @@ Legend: ⬜ not started · 🟨 in progress · 🟦 PR open · ✅ merged and ve
 | 1 Backend API | #2 | `feat/backend-api` | ✅ merged (PR #14) |
 | 2 Dockerfile | #3 | `feat/dockerfile` | ✅ merged (PR #15) |
 | 3 CI build/test | #4 | `ci/build-test` | ✅ merged (PR #16) |
-| 4 Observability | #5 | `feat/observability` | 🟦 PR open |
-| 5 Compose stack | #6 | `feat/compose-stack` | ⬜ |
+| 4 Observability | #5 | `feat/observability` | ✅ merged (PR #17) |
+| 5 Compose stack | #6 | `feat/compose-stack` | 🟦 PR open |
 | 6 SAST | #7 | `ci/sast` | ⬜ |
 | 7 Docker Hub publish | #8 | `ci/docker-publish` | ⬜ |
 | 8 Kubernetes | #9 | `feat/k8s` | ⬜ |
@@ -120,12 +120,12 @@ Personal access tokens).
 
 ## Phase 5 — Docker Compose stack (#6)
 **Tasks**
-- [ ] `docker-compose.yml`: `api`, `prometheus`, `grafana`, `jaeger`
-- [ ] `observability/prometheus.yml` scraping `api:8000/metrics`
-- [ ] Grafana provisioning: Prometheus datasource + dashboard JSON
+- [x] `docker-compose.yml`: `api`, `prometheus`, `grafana`, `jaeger`
+- [x] `observability/prometheus.yml` scraping `api:8000/metrics`
+- [x] Grafana provisioning: Prometheus datasource + dashboard JSON
       (request rate, p95 latency, error rate)
-- [ ] `scripts/load.ps1` to generate traffic for the demo
-- [ ] README "Observability" section with URLs
+- [x] `scripts/load.ps1` to generate traffic for the demo
+- [x] README "Observability" section with URLs
 
 **Verify**
 - `docker compose up -d` → `docker compose ps` shows 4 services running
@@ -133,7 +133,7 @@ Personal access tokens).
 - http://localhost:3000 → dashboard shows data after running the load script
 - http://localhost:16686 → traces for service `tasks-api`
 
-**Evidence:** `docs/evidence/05-grafana.png`, `05-jaeger.png`, `05-prom-targets.png`
+**Evidence:** `docs/evidence/05-grafana.png`, `05-jaeger.png`, `05-prom-targets.png` (screenshots), `05-stack.txt` (command output)
 
 ## Phase 6 — SAST (#7)
 **Tasks**
