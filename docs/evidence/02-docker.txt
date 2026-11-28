@@ -1,0 +1,33 @@
+﻿# Phase 2 evidence - 2026-11-28 15:01 - Docker 29.8.0
+
+> docker build -t tasks-api:local .  (last lines)
+#13 naming to docker.io/library/tasks-api:local done
+#13 unpacking to docker.io/library/tasks-api:local 0.0s done
+#13 DONE 0.2s
+build exit code: 0
+
+> docker images tasks-api:local
+tasks-api:local  252MB
+
+> docker run -d -p 8000:8000 --name tasks-api tasks-api:local ; docker ps
+tasks-api  Up 31 seconds (healthy)  0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+
+> curl.exe http://localhost:8000/health
+{"status":"ok"}
+
+
+> curl.exe -X POST http://localhost:8000/tasks -H "Content-Type: application/json" --data "@task.json"
+{"title":"Docker test","description":"created inside the container","done":false,"id":1}
+
+
+> curl.exe http://localhost:8000/tasks
+[{"title":"Docker test","description":"created inside the container","done":false,"id":1}]
+
+
+> docker exec tasks-api whoami
+app
+> docker exec tasks-api id
+uid=10001(app) gid=10001(app) groups=10001(app)
+
+> docker inspect --format "{{.State.Health.Status}}" tasks-api
+healthy

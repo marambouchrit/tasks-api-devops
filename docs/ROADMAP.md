@@ -9,9 +9,9 @@ Legend: ⬜ not started · 🟨 in progress · 🟦 PR open · ✅ merged and ve
 
 | Phase | Issue | Branch | Status |
 |---|---|---|---|
-| 0 Setup | #1 | `main` | 🟨 repo pushed, 13 issues, main protected — board + screenshot pending |
-| 1 Backend API | #2 | `feat/backend-api` | 🟦 PR open |
-| 2 Dockerfile | #3 | `feat/dockerfile` | ⬜ |
+| 0 Setup | #1 | `main` | ✅ |
+| 1 Backend API | #2 | `feat/backend-api` | ✅ merged (PR #14) |
+| 2 Dockerfile | #3 | `feat/dockerfile` | 🟦 PR open |
 | 3 CI build/test | #4 | `ci/build-test` | ⬜ |
 | 4 Observability | #5 | `feat/observability` | ⬜ |
 | 5 Compose stack | #6 | `feat/compose-stack` | ⬜ |
@@ -46,7 +46,7 @@ Personal access tokens).
       `CLAUDE.md`, `.claude/`, `docs/`, `scripts/`, `pyproject.toml`
 - [x] Create GitHub repo (empty) and push `main` — created as `marambouchrit/tasks-api-devops`
 - [x] Run `.\scripts\create_issues.ps1` (13 issues + labels)
-- [ ] Create a GitHub Project board (To do / In progress / In review / Done), add all issues
+- [x] Create a GitHub Project board (To do / In progress / In review / Done), add all issues
 - [x] Protect `main`: require pull request before merging (+ status checks after Phase 3)
 
 **Verify**
@@ -62,21 +62,21 @@ Personal access tokens).
 - [x] Branch `feat/backend-api` with `app/`, `tests/`, requirements files
 - [x] venv + `pip install -r requirements-dev.txt`
 - [x] All tests pass, lint clean, `app/main.py` < 150 lines
-- [ ] PR "Closes #2", merged
+- [x] PR "Closes #2", merged (PR #14)
 
 **Verify**
 - `pytest --cov=app` → all passed, coverage ≥ 90%
 - `ruff check .` → "All checks passed!"
 - `(Get-Content app/main.py).Count` → less than 150
 
-**Evidence:** `docs/evidence/01-pytest.txt` (pytest output)
+**Evidence:** `docs/evidence/01-pytest.txt` (pytest output), `docs/evidence/01-pr-merged.png`
 
 ## Phase 2 — Dockerfile (#3)
 **Tasks**
-- [ ] Multi-stage `Dockerfile` on `python:3.12-slim`, deps installed in builder stage
-- [ ] Non-root user, `EXPOSE 8000`, `HEALTHCHECK` calling `/health`
-- [ ] `.dockerignore` (venv, tests cache, .git, docs)
-- [ ] README "Docker" section
+- [x] Multi-stage `Dockerfile` on `python:3.12-slim`, deps installed in builder stage
+- [x] Non-root user, `EXPOSE 8000`, `HEALTHCHECK` calling `/health`
+- [x] `.dockerignore` (venv, tests cache, .git, docs)
+- [x] README "Docker" section
 
 **Verify**
 - `docker build -t tasks-api:local .` succeeds

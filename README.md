@@ -85,7 +85,25 @@ Invoke-RestMethod -Method Post -Uri http://localhost:8000/tasks `
   -ContentType "application/json" -Body '{"title":"Buy milk"}'
 ```
 
-## Docker _(coming)_
+## Docker
+
+Multi-stage image on `python:3.12-slim`: dependencies are installed in a
+`builder` stage, and the `runtime` stage only gets the virtualenv and `app/`.
+The container runs as an unprivileged user (`app`, UID 10001) and has a
+`HEALTHCHECK` that calls `/health`.
+
+```powershell
+docker build -t tasks-api:local .
+docker run -d -p 8000:8000 --name tasks-api tasks-api:local
+
+curl.exe http://localhost:8000/health                            # {"status":"ok"}
+docker exec tasks-api whoami                                     # app (not root)
+docker inspect --format "{{.State.Health.Status}}" tasks-api     # healthy
+
+docker rm -f tasks-api                                           # stop and remove
+```
+
+`.dockerignore` keeps tests, docs, the venv and `.git` out of the build context.
 
 ## Observability _(coming)_
 
