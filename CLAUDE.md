@@ -64,6 +64,7 @@ After the user merges: mark the phase ✅ on `main` in the next branch.
 - Phase 0 ✅: repo `marambouchrit/tasks-api-devops`, 13 issues, main protected
   (PR required, admins included), public Project board "Tasks API DevOps".
 - Phase 1 ✅: merged via PR #14 (14 tests, 100% coverage, ruff clean).
-- Phase 2 🟦: Dockerfile + .dockerignore; verified locally 2026-11-28 (build OK,
-  /health ok, runs as `app` uid 10001, healthy) — PR open (feat/dockerfile).
-- Phases 3–13: not started.
+- Phase 2 ✅: merged via PR #15 (multi-stage Dockerfile, non-root uid 10001, healthy).
+- Phase 3 🟦: `.github/workflows/ci.yml` (lint-test, docker-build); first run green
+  (run 46165840427); both jobs are required checks on main — PR #16 open.
+- Phases 4–13: not started.

@@ -11,8 +11,8 @@ Legend: ⬜ not started · 🟨 in progress · 🟦 PR open · ✅ merged and ve
 |---|---|---|---|
 | 0 Setup | #1 | `main` | ✅ |
 | 1 Backend API | #2 | `feat/backend-api` | ✅ merged (PR #14) |
-| 2 Dockerfile | #3 | `feat/dockerfile` | 🟦 PR open |
-| 3 CI build/test | #4 | `ci/build-test` | ⬜ |
+| 2 Dockerfile | #3 | `feat/dockerfile` | ✅ merged (PR #15) |
+| 3 CI build/test | #4 | `ci/build-test` | 🟦 PR open (#16) |
 | 4 Observability | #5 | `feat/observability` | ⬜ |
 | 5 Compose stack | #6 | `feat/compose-stack` | ⬜ |
 | 6 SAST | #7 | `ci/sast` | ⬜ |
@@ -89,15 +89,15 @@ Personal access tokens).
 
 ## Phase 3 — CI: lint, test, build (#4)
 **Tasks**
-- [ ] `.github/workflows/ci.yml` on `push` and `pull_request`
-- [ ] Jobs: `lint-test` (ruff, pytest + coverage report artifact), `docker-build`
-- [ ] Add CI badge to README; make CI a required status check on `main`
+- [x] `.github/workflows/ci.yml` on `push` and `pull_request`
+- [x] Jobs: `lint-test` (ruff, pytest + coverage report artifact), `docker-build`
+- [x] Add CI badge to README; make CI a required status check on `main`
 
 **Verify**
 - `gh run list --workflow ci.yml --limit 1` → status `completed`, conclusion `success`
 - PR page shows green checks
 
-**Evidence:** `docs/evidence/03-ci-green.png`
+**Evidence:** `docs/evidence/03-ci-green.png` (screenshot), `docs/evidence/03-ci-run.txt` (gh output)
 
 ## Phase 4 — Observability in code (#5)
 **Tasks**
