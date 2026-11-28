@@ -5,11 +5,14 @@ from threading import Lock
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel, Field
 
+from app.observability import setup_observability
+
 app = FastAPI(
     title="Tasks API",
     version="1.0.0",
     description="A minimal CRUD API for managing tasks.",
 )
+setup_observability(app)
 
 
 class TaskIn(BaseModel):
