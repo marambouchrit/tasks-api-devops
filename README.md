@@ -1,11 +1,13 @@
 # Tasks API — DevOps Project
 
+[![CI](https://github.com/marambouchrit/tasks-api-devops/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/marambouchrit/tasks-api-devops/actions/workflows/ci.yml)
+
 A small CRUD REST API (FastAPI) used to practise DevOps end to end:
 version control, CI/CD, containerization, observability, security scanning and
 Kubernetes deployment.
 
-> Status: Phase 1, backend API + unit tests. Sections marked _(coming)_ will be
-> filled in by later pull requests.
+> Status: Phase 3, backend API, Docker image and CI pipeline. Sections marked
+> _(coming)_ will be filled in by later pull requests.
 
 ## Tech stack
 
@@ -13,8 +15,8 @@ Kubernetes deployment.
 |---|---|
 | Backend | Python 3.12, FastAPI, Uvicorn |
 | Tests / lint | pytest, pytest-cov, ruff |
-| CI/CD | GitHub Actions _(coming)_ |
-| Containers | Docker, Docker Compose, Docker Hub _(coming)_ |
+| CI/CD | GitHub Actions (CI); deployment _(coming)_ |
+| Containers | Docker; Docker Compose, Docker Hub _(coming)_ |
 | Observability | Prometheus, Grafana, OpenTelemetry, Jaeger, JSON logs _(coming)_ |
 | Security | Semgrep, Bandit, Trivy (SAST), OWASP ZAP (DAST) _(coming)_ |
 | Orchestration | Kubernetes (kind / minikube) _(coming)_ |
@@ -104,6 +106,25 @@ docker rm -f tasks-api                                           # stop and remo
 ```
 
 `.dockerignore` keeps tests, docs, the venv and `.git` out of the build context.
+
+## Continuous integration
+
+Workflow: [.github/workflows/ci.yml](.github/workflows/ci.yml). Runs on every
+pull request, on every push to `main`, and manually (`workflow_dispatch`).
+
+| Job | What it does |
+|---|---|
+| `lint-test` | `ruff check .`, then `pytest` with coverage (fails under 90 %). Uploads `coverage.xml` and `pytest-report.xml` as the `coverage-report` artifact. |
+| `docker-build` | Runs after `lint-test`. Builds the image with Buildx (GitHub Actions cache), starts it, waits for `healthy`, calls `/health` and checks the user is not root. |
+
+Both jobs are **required status checks** on `main`: a pull request cannot be
+merged while CI is red.
+
+```powershell
+gh run list --workflow ci.yml --limit 5        # recent runs
+gh run view <run-id> --log-failed              # why a run failed
+gh run download <run-id> -n coverage-report    # get the coverage artifact
+```
 
 ## Observability _(coming)_
 

@@ -1,0 +1,30 @@
+# Phase 3 evidence - 2026-11-28 17:35 - PR #16 (branch ci/build-test)
+
+> gh run list --workflow ci.yml --limit 1
+completed	success	ci: lint, test and Docker build on every pull request	CI	ci/build-test	pull_request	46165840427	55s	2026-11-28T16:34:02Z
+
+> gh run view 46165840427
+✓ ci/build-test CI marambouchrit/tasks-api-devops#16 · 46165840427
+Triggered via pull_request about 1 minute ago
+
+JOBS
+✓ lint-test in 15s (ID 141043048214)
+✓ docker-build in 37s (ID 141043121908)
+
+ARTIFACTS
+marambouchrit~tasks-api-devops~T8RZ2O.dockerbuild
+> key lines from gh run view 46165840427 --log
+[lint-test | Lint (ruff)] All checks passed!
+[lint-test | Test (pytest + coverage)] TOTAL                72      0   100%
+[lint-test | Test (pytest + coverage)] Required test coverage of 90% reached. Total coverage: 100.00%
+[lint-test | Test (pytest + coverage)] 14 passed, 1 warning in 0.62s
+[docker-build | Smoke test (container becomes healthy, /health answers)] health status: healthy
+[docker-build | Smoke test (container becomes healthy, /health answers)] {"status":"ok"}
+[docker-build | Smoke test (container becomes healthy, /health answers)] user: app
+
+> gh pr checks 16
+docker-build	pass	37s	https://github.com/marambouchrit/tasks-api-devops/actions/runs/46165840427/job/141043121908	
+lint-test	pass	15s	https://github.com/marambouchrit/tasks-api-devops/actions/runs/46165840427/job/141043048214	
+
+> gh api repos/marambouchrit/tasks-api-devops/branches/main/protection (summary)
+{"enforce_admins":true,"pr_required":true,"required_checks":["lint-test","docker-build"]}
