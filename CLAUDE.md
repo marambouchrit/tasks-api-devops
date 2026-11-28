@@ -61,7 +61,8 @@ After the user merges: mark the phase ✅ on `main` in the next branch.
 - `/status` — summarize roadmap status vs. verify.ps1 results
 
 ## Current status (keep in sync with docs/ROADMAP.md)
-- Phase 0: files ready; git repo not initialised, GitHub repo not created.
+- Phase 0: repo `marambouchrit/tasks-api-devops` pushed, 13 issues, main protected
+  (PR required, admins included); Project board + `00-board.png` pending.
 - Phase 1: `app/main.py` (128 lines) + 14 tests (11 functions, 1 parametrized);
-  **ran locally 2026-11-28: 14 passed, 100% coverage, ruff clean** — branch/PR pending.
+  **ran locally 2026-11-28: 14 passed, 100% coverage, ruff clean** — PR open (feat/backend-api).
 - Phases 2–13: not started.
