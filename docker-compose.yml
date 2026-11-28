@@ -1,0 +1,53 @@
+# Local observability stack: API + Prometheus + Grafana + Jaeger
+#   docker compose up -d --build      then   .\scripts\load.ps1
+#   API        http://localhost:8000/docs
+#   Prometheus http://localhost:9090/targets
+#   Grafana    http://localhost:3000  (dashboard "Tasks API", anonymous viewer)
+#   Jaeger     http://localhost:16686 (service "tasks-api")
+
+services:
+  api:
+    build: .
+    image: tasks-api:local
+    ports:
+      - "8000:8000"
+    environment:
+      OTEL_SERVICE_NAME: tasks-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318   # OTLP over HTTP
+    depends_on:
+      - jaeger
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.3.2
+    ports:
+      - "3000:3000"
+    environment:
+      # Local demo only: dashboards are readable without logging in.
+      # Admin login is Grafana's default (admin / admin, change on first login).
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/tasks-api.json
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    ports:
+      - "16686:16686"   # web UI
+      - "4318:4318"     # OTLP/HTTP receiver (the API sends spans here)
+    restart: unless-stopped

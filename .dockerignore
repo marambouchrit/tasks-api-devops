@@ -22,3 +22,5 @@ scripts
 .idea
 Dockerfile
 .dockerignore
+observability
+docker-compose.yml

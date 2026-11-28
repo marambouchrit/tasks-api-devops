@@ -1,0 +1,33 @@
+# Phase 5 evidence - 2026-11-28 19:43 - docker compose stack (branch feat/compose-stack)
+
+> docker compose ps
+SERVICE      IMAGE                         STATE     STATUS
+api          tasks-api:local               running   Up About a minute (healthy)
+grafana      grafana/grafana:13.3.2        running   Up About a minute
+jaeger       jaegertracing/jaeger:2.23.0   running   Up About a minute
+prometheus   prom/prometheus:v3.16.0       running   Up About a minute
+
+> Prometheus targets: GET http://localhost:9090/api/v1/targets
+job=tasks-api instance=api:8000 health=up
+
+> .\scripts\load.ps1 -Rounds 60 -DelayMs 50   (result)
+  200 : 240 | 201 : 60 | 204 : 60 | 404 : 60 | 422 : 12
+
+> Grafana: GET http://localhost:3000/api/search?query=Tasks
+dashboard 'Tasks API' uid=tasks-api
+> Grafana: dashboard queries via POST /api/ds/query (instant values)
+  panel 'Request rate (req/s) by route': 6 series with data
+  panel 'Latency p95 (seconds) by route': 6 series with data
+  panel 'Error rate (errors/s) by status': 2 series with data
+  panel 'Error ratio (last 5 min)': 1 series with data
+
+> Jaeger: GET http://localhost:16686/api/v3/services
+{"services":["jaeger","tasks-api"]}
+> Jaeger: GET /api/v3/traces?query.service_name=tasks-api (last hour)
+  spans: 1808 | distinct traces: 434
+   120  GET /tasks
+   120  GET /tasks/{task_id}
+    72  POST /tasks
+    60  PUT /tasks/{task_id}
+    60  DELETE /tasks/{task_id}
+     2  GET /health

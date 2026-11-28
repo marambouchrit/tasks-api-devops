@@ -67,7 +67,9 @@ After the user merges: mark the phase ✅ on `main` in the next branch.
 - Phase 2 ✅: merged via PR #15 (multi-stage Dockerfile, non-root uid 10001, healthy).
 - Phase 3 ✅: merged via PR #16; CI (lint-test, docker-build) green on main,
   both jobs are required checks.
-- Phase 4 🟦: app/observability.py (Prometheus /metrics, JSON logs with trace_id,
-  OTel tracing exported only if OTEL_EXPORTER_OTLP_ENDPOINT is set); 19 tests,
-  99% coverage, main.py 131 lines — PR open (feat/observability).
-- Phases 5–13: not started.
+- Phase 4 ✅: merged via PR #17 (metrics, JSON logs, OTel tracing; 19 tests).
+- Phase 5 🟦: docker-compose.yml (api, prometheus v3.16.0, grafana 13.3.2,
+  jaeger 2.23.0), provisioned Grafana dashboard, scripts/load.ps1; all 4 verify
+  checks pass locally — PR open (feat/compose-stack).
+  Note: Jaeger 2.23 query API is /api/v3/... (old /api/services returns 404).
+- Phases 6–13: not started.
