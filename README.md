@@ -126,7 +126,50 @@ gh run view <run-id> --log-failed              # why a run failed
 gh run download <run-id> -n coverage-report    # get the coverage artifact
 ```
 
-## Observability _(coming)_
+## Observability
+
+All observability code lives in [app/observability.py](app/observability.py)
+(`main.py` only calls `setup_observability(app)`).
+
+**Metrics**: `GET /metrics` (Prometheus format)
+
+| Metric | Type | Labels |
+|---|---|---|
+| `http_requests_total` | counter | `method`, `path`, `status` |
+| `http_request_duration_seconds` | histogram | `method`, `path` |
+| `http_errors_total` | counter (status ≥ 400) | `method`, `path`, `status` |
+
+`path` is the route template (`/tasks/{task_id}`), not the raw URL, so the
+number of series stays small.
+
+**Logs**: one JSON line per request on stdout, and an `ERROR` line with the
+stack trace (`exception`) when a route raises. Unhandled errors return
+`{"detail": "Internal Server Error"}` with status 500.
+
+```json
+{"timestamp": "...", "level": "INFO", "logger": "tasks-api", "message": "request",
+ "method": "POST", "path": "/tasks", "status": 201, "duration_ms": 2.02,
+ "trace_id": "378107fbbe6aa11d471bce704ad58f8a", "span_id": "c614a28b8b835eda"}
+```
+
+**Traces**: OpenTelemetry FastAPI instrumentation, service name `tasks-api`.
+Spans are always created (that is where `trace_id` comes from) but are only
+**exported** when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, e.g.
+`http://jaeger:4318` (OTLP over HTTP). Without it nothing is sent, so tests and
+plain `docker run` need no collector. `/metrics` is not traced.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | _(unset = no export)_ | OTLP/HTTP collector, e.g. Jaeger |
+| `OTEL_SERVICE_NAME` | `tasks-api` | Service name in traces and logs |
+| `LOG_LEVEL` | `INFO` | Log level |
+
+```powershell
+curl.exe http://localhost:8000/metrics     # Prometheus metrics
+docker logs tasks-api                      # JSON log lines
+```
+
+Prometheus, Grafana and Jaeger in Docker Compose: _(coming)_ in the next phase.
 
 ## Security _(coming)_
 

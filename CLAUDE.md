@@ -65,6 +65,9 @@ After the user merges: mark the phase ✅ on `main` in the next branch.
   (PR required, admins included), public Project board "Tasks API DevOps".
 - Phase 1 ✅: merged via PR #14 (14 tests, 100% coverage, ruff clean).
 - Phase 2 ✅: merged via PR #15 (multi-stage Dockerfile, non-root uid 10001, healthy).
-- Phase 3 🟦: `.github/workflows/ci.yml` (lint-test, docker-build); first run green
-  (run 46165840427); both jobs are required checks on main — PR #16 open.
-- Phases 4–13: not started.
+- Phase 3 ✅: merged via PR #16; CI (lint-test, docker-build) green on main,
+  both jobs are required checks.
+- Phase 4 🟦: app/observability.py (Prometheus /metrics, JSON logs with trace_id,
+  OTel tracing exported only if OTEL_EXPORTER_OTLP_ENDPOINT is set); 19 tests,
+  99% coverage, main.py 131 lines — PR open (feat/observability).
+- Phases 5–13: not started.

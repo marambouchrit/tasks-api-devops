@@ -1,0 +1,120 @@
+# Phase 4 evidence - 2026-11-28 18:47 - container tasks-api:local (branch feat/observability)
+# traffic sent: GET /tasks, POST /tasks, GET /tasks/1, GET /tasks/999 (404); /health comes from the Docker HEALTHCHECK
+
+> curl.exe http://localhost:8000/metrics   (http_* lines only; full output also has python/process metrics)
+# HELP http_requests_total Total HTTP requests.
+# TYPE http_requests_total counter
+http_requests_total{method="GET",path="/health",status="200"} 1.0
+http_requests_total{method="GET",path="/tasks",status="200"} 1.0
+http_requests_total{method="POST",path="/tasks",status="201"} 1.0
+http_requests_total{method="GET",path="/tasks/{task_id}",status="200"} 1.0
+http_requests_total{method="GET",path="/tasks/{task_id}",status="404"} 1.0
+http_requests_total{method="GET",path="/metrics",status="200"} 1.0
+# HELP http_requests_created Total HTTP requests.
+# TYPE http_requests_created gauge
+http_requests_created{method="GET",path="/health",status="200"} 1.7958880654128346e+09
+http_requests_created{method="GET",path="/tasks",status="200"} 1.7958880667985487e+09
+http_requests_created{method="POST",path="/tasks",status="201"} 1.795888066903369e+09
+http_requests_created{method="GET",path="/tasks/{task_id}",status="200"} 1.7958880669576337e+09
+http_requests_created{method="GET",path="/tasks/{task_id}",status="404"} 1.7958880670268145e+09
+http_requests_created{method="GET",path="/metrics",status="200"} 1.79588806711681e+09
+# HELP http_request_duration_seconds HTTP request duration in seconds.
+# TYPE http_request_duration_seconds histogram
+http_request_duration_seconds_bucket{le="0.005",method="GET",path="/health"} 1.0
+http_request_duration_seconds_bucket{le="0.01",method="GET",path="/health"} 1.0
+http_request_duration_seconds_bucket{le="0.025",method="GET",path="/health"} 1.0
+http_request_duration_seconds_bucket{le="0.05",method="GET",path="/health"} 1.0
+http_request_duration_seconds_bucket{le="0.075",method="GET",path="/health"} 1.0
+http_request_duration_seconds_bucket{le="0.1",method="GET",path="/health"} 1.0
+http_request_duration_seconds_bucket{le="0.25",method="GET",path="/health"} 1.0
+http_request_duration_seconds_bucket{le="0.5",method="GET",path="/health"} 1.0
+http_request_duration_seconds_bucket{le="0.75",method="GET",path="/health"} 1.0
+http_request_duration_seconds_bucket{le="1.0",method="GET",path="/health"} 1.0
+http_request_duration_seconds_bucket{le="2.5",method="GET",path="/health"} 1.0
+http_request_duration_seconds_bucket{le="5.0",method="GET",path="/health"} 1.0
+http_request_duration_seconds_bucket{le="7.5",method="GET",path="/health"} 1.0
+http_request_duration_seconds_bucket{le="10.0",method="GET",path="/health"} 1.0
+http_request_duration_seconds_bucket{le="+Inf",method="GET",path="/health"} 1.0
+http_request_duration_seconds_count{method="GET",path="/health"} 1.0
+http_request_duration_seconds_sum{method="GET",path="/health"} 0.0022808670000813436
+http_request_duration_seconds_bucket{le="0.005",method="GET",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="0.01",method="GET",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="0.025",method="GET",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="0.05",method="GET",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="0.075",method="GET",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="0.1",method="GET",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="0.25",method="GET",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="0.5",method="GET",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="0.75",method="GET",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="1.0",method="GET",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="2.5",method="GET",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="5.0",method="GET",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="7.5",method="GET",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="10.0",method="GET",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="+Inf",method="GET",path="/tasks"} 1.0
+http_request_duration_seconds_count{method="GET",path="/tasks"} 1.0
+http_request_duration_seconds_sum{method="GET",path="/tasks"} 0.0023961039987625554
+http_request_duration_seconds_bucket{le="0.005",method="POST",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="0.01",method="POST",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="0.025",method="POST",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="0.05",method="POST",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="0.075",method="POST",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="0.1",method="POST",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="0.25",method="POST",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="0.5",method="POST",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="0.75",method="POST",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="1.0",method="POST",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="2.5",method="POST",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="5.0",method="POST",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="7.5",method="POST",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="10.0",method="POST",path="/tasks"} 1.0
+http_request_duration_seconds_bucket{le="+Inf",method="POST",path="/tasks"} 1.0
+http_request_duration_seconds_count{method="POST",path="/tasks"} 1.0
+http_request_duration_seconds_sum{method="POST",path="/tasks"} 0.0020229619985911995
+http_request_duration_seconds_bucket{le="0.005",method="GET",path="/tasks/{task_id}"} 2.0
+http_request_duration_seconds_bucket{le="0.01",method="GET",path="/tasks/{task_id}"} 2.0
+http_request_duration_seconds_bucket{le="0.025",method="GET",path="/tasks/{task_id}"} 2.0
+http_request_duration_seconds_bucket{le="0.05",method="GET",path="/tasks/{task_id}"} 2.0
+http_request_duration_seconds_bucket{le="0.075",method="GET",path="/tasks/{task_id}"} 2.0
+http_request_duration_seconds_bucket{le="0.1",method="GET",path="/tasks/{task_id}"} 2.0
+http_request_duration_seconds_bucket{le="0.25",method="GET",path="/tasks/{task_id}"} 2.0
+http_request_duration_seconds_bucket{le="0.5",method="GET",path="/tasks/{task_id}"} 2.0
+http_request_duration_seconds_bucket{le="0.75",method="GET",path="/tasks/{task_id}"} 2.0
+http_request_duration_seconds_bucket{le="1.0",method="GET",path="/tasks/{task_id}"} 2.0
+http_request_duration_seconds_bucket{le="2.5",method="GET",path="/tasks/{task_id}"} 2.0
+http_request_duration_seconds_bucket{le="5.0",method="GET",path="/tasks/{task_id}"} 2.0
+http_request_duration_seconds_bucket{le="7.5",method="GET",path="/tasks/{task_id}"} 2.0
+http_request_duration_seconds_bucket{le="10.0",method="GET",path="/tasks/{task_id}"} 2.0
+http_request_duration_seconds_bucket{le="+Inf",method="GET",path="/tasks/{task_id}"} 2.0
+http_request_duration_seconds_count{method="GET",path="/tasks/{task_id}"} 2.0
+http_request_duration_seconds_sum{method="GET",path="/tasks/{task_id}"} 0.0028142390001448803
+http_request_duration_seconds_bucket{le="0.005",method="GET",path="/metrics"} 0.0
+http_request_duration_seconds_bucket{le="0.01",method="GET",path="/metrics"} 1.0
+http_request_duration_seconds_bucket{le="0.025",method="GET",path="/metrics"} 1.0
+http_request_duration_seconds_bucket{le="0.05",method="GET",path="/metrics"} 1.0
+http_request_duration_seconds_bucket{le="0.075",method="GET",path="/metrics"} 1.0
+http_request_duration_seconds_bucket{le="0.1",method="GET",path="/metrics"} 1.0
+http_request_duration_seconds_bucket{le="0.25",method="GET",path="/metrics"} 1.0
+http_request_duration_seconds_bucket{le="0.5",method="GET",path="/metrics"} 1.0
+http_request_duration_seconds_bucket{le="0.75",method="GET",path="/metrics"} 1.0
+http_request_duration_seconds_bucket{le="1.0",method="GET",path="/metrics"} 1.0
+http_request_duration_seconds_bucket{le="2.5",method="GET",path="/metrics"} 1.0
+http_request_duration_seconds_bucket{le="5.0",method="GET",path="/metrics"} 1.0
+http_request_duration_seconds_bucket{le="7.5",method="GET",path="/metrics"} 1.0
+http_request_duration_seconds_bucket{le="10.0",method="GET",path="/metrics"} 1.0
+http_request_duration_seconds_bucket{le="+Inf",method="GET",path="/metrics"} 1.0
+http_request_duration_seconds_count{method="GET",path="/metrics"} 1.0
+http_request_duration_seconds_sum{method="GET",path="/metrics"} 0.006979581999985385
+# HELP http_request_duration_seconds_created HTTP request duration in seconds.
+# TYPE http_request_duration_seconds_created gauge
+http_request_duration_seconds_created{method="GET",path="/health"} 1.7958880654128728e+09
+http_request_duration_seconds_created{method="GET",path="/tasks"} 1.7958880667986014e+09
+http_request_duration_seconds_created{method="POST",path="/tasks"} 1.7958880669034142e+09
+http_request_duration_seconds_created{method="GET",path="/tasks/{task_id}"} 1.795888066957686e+09
+http_request_duration_seconds_created{method="GET",path="/metrics"} 1.7958880671168966e+09
+# HELP http_errors_total HTTP responses with status >= 400 (4xx client and 5xx server errors).
+# TYPE http_errors_total counter
+http_errors_total{method="GET",path="/tasks/{task_id}",status="404"} 1.0
+# HELP http_errors_created HTTP responses with status >= 400 (4xx client and 5xx server errors).
+# TYPE http_errors_created gauge
+http_errors_created{method="GET",path="/tasks/{task_id}",status="404"} 1.7958880670268502e+09

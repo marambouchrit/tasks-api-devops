@@ -1,2 +1,8 @@
 fastapi>=0.115,<1.0
 uvicorn[standard]>=0.30,<1.0
+prometheus-client>=0.26,<1.0
+# OpenTelemetry packages must stay on matching versions -> pinned together
+opentelemetry-api==1.45.2
+opentelemetry-sdk==1.45.2
+opentelemetry-exporter-otlp-proto-http==1.45.2
+opentelemetry-instrumentation-fastapi==0.66b2

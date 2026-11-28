@@ -12,8 +12,8 @@ Legend: ⬜ not started · 🟨 in progress · 🟦 PR open · ✅ merged and ve
 | 0 Setup | #1 | `main` | ✅ |
 | 1 Backend API | #2 | `feat/backend-api` | ✅ merged (PR #14) |
 | 2 Dockerfile | #3 | `feat/dockerfile` | ✅ merged (PR #15) |
-| 3 CI build/test | #4 | `ci/build-test` | 🟦 PR open (#16) |
-| 4 Observability | #5 | `feat/observability` | ⬜ |
+| 3 CI build/test | #4 | `ci/build-test` | ✅ merged (PR #16) |
+| 4 Observability | #5 | `feat/observability` | 🟦 PR open |
 | 5 Compose stack | #6 | `feat/compose-stack` | ⬜ |
 | 6 SAST | #7 | `ci/sast` | ⬜ |
 | 7 Docker Hub publish | #8 | `ci/docker-publish` | ⬜ |
@@ -101,15 +101,15 @@ Personal access tokens).
 
 ## Phase 4 — Observability in code (#5)
 **Tasks**
-- [ ] `app/observability.py` (keeps `main.py` < 150 lines)
-- [ ] Metrics with `prometheus_client`: `http_requests_total{method,path,status}`,
+- [x] `app/observability.py` (keeps `main.py` < 150 lines)
+- [x] Metrics with `prometheus_client`: `http_requests_total{method,path,status}`,
       `http_request_duration_seconds` histogram, `http_errors_total`; `GET /metrics`
-- [ ] JSON logs for each request (method, path, status, duration_ms, trace_id)
+- [x] JSON logs for each request (method, path, status, duration_ms, trace_id)
       and for unhandled errors (with stack trace)
-- [ ] OpenTelemetry: FastAPI instrumentation, OTLP exporter, endpoint from
+- [x] OpenTelemetry: FastAPI instrumentation, OTLP exporter, endpoint from
       `OTEL_EXPORTER_OTLP_ENDPOINT`, service name `tasks-api`; disabled cleanly
       when no endpoint is set (tests must not need Jaeger)
-- [ ] Tests for `/metrics` and for log format
+- [x] Tests for `/metrics` and for log format
 
 **Verify**
 - `pytest` passes; `(Get-Content app/main.py).Count` < 150
