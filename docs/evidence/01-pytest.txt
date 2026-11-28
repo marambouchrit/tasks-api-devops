@@ -1,0 +1,20 @@
+﻿# Phase 1 evidence - 2026-11-28 13:29 - Python 3.12.4
+
+> pytest --cov=app
+..............                                                           [100%]
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.12.4-final-0 _______________
+
+Name              Stmts   Miss  Cover
+-------------------------------------
+app\__init__.py       0      0   100%
+app\main.py          72      0   100%
+-------------------------------------
+TOTAL                72      0   100%
+14 passed in 2.13s
+
+> ruff check .
+All checks passed!
+
+> (Get-Content app/main.py).Count
+128

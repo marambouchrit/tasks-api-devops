@@ -9,8 +9,8 @@ Legend: ⬜ not started · 🟨 in progress · 🟦 PR open · ✅ merged and ve
 
 | Phase | Issue | Branch | Status |
 |---|---|---|---|
-| 0 Setup | #1 | `main` | 🟨 files ready, repo not pushed |
-| 1 Backend API | #2 | `feat/backend-api` | 🟨 tests pass locally (14, 100% cov), branch/PR not created |
+| 0 Setup | #1 | `main` | 🟨 repo pushed, 13 issues, main protected — board + screenshot pending |
+| 1 Backend API | #2 | `feat/backend-api` | 🟦 PR open |
 | 2 Dockerfile | #3 | `feat/dockerfile` | ⬜ |
 | 3 CI build/test | #4 | `ci/build-test` | ⬜ |
 | 4 Observability | #5 | `feat/observability` | ⬜ |
@@ -42,12 +42,12 @@ Personal access tokens).
 
 ## Phase 0 — Project setup (#1)
 **Tasks**
-- [ ] `git init -b main`; commit skeleton only: `.gitignore`, `README.md`,
+- [x] `git init -b main`; commit skeleton only: `.gitignore`, `README.md`,
       `CLAUDE.md`, `.claude/`, `docs/`, `scripts/`, `pyproject.toml`
-- [ ] Create GitHub repo `devops-project` (empty) and push `main`
-- [ ] Run `.\scripts\create_issues.ps1` (13 issues + labels)
+- [x] Create GitHub repo (empty) and push `main` — created as `marambouchrit/tasks-api-devops`
+- [x] Run `.\scripts\create_issues.ps1` (13 issues + labels)
 - [ ] Create a GitHub Project board (To do / In progress / In review / Done), add all issues
-- [ ] Protect `main`: require pull request before merging (+ status checks after Phase 3)
+- [x] Protect `main`: require pull request before merging (+ status checks after Phase 3)
 
 **Verify**
 - `git log --oneline main` shows the skeleton commit
@@ -59,7 +59,7 @@ Personal access tokens).
 
 ## Phase 1 — Backend API (#2)
 **Tasks**
-- [ ] Branch `feat/backend-api` with `app/`, `tests/`, requirements files
+- [x] Branch `feat/backend-api` with `app/`, `tests/`, requirements files
 - [x] venv + `pip install -r requirements-dev.txt`
 - [x] All tests pass, lint clean, `app/main.py` < 150 lines
 - [ ] PR "Closes #2", merged
