@@ -15,8 +15,8 @@ Legend: ⬜ not started · 🟨 in progress · 🟦 PR open · ✅ merged and ve
 | 3 CI build/test | #4 | `ci/build-test` | ✅ merged (PR #16) |
 | 4 Observability | #5 | `feat/observability` | ✅ merged (PR #17) |
 | 5 Compose stack | #6 | `feat/compose-stack` | ✅ merged (PR #18) |
-| 6 SAST | #7 | `ci/sast` | 🟦 PR open |
-| 7 Docker Hub publish | #8 | `ci/docker-publish` | ⬜ |
+| 6 SAST | #7 | `ci/sast` | ✅ merged (PR #19) |
+| 7 Docker Hub publish | #8 | `ci/docker-publish` | 🟦 PR open |
 | 8 Kubernetes | #9 | `feat/k8s` | ⬜ |
 | 9 CD + DAST | #10 | `ci/deploy-dast` | ⬜ |
 | 10 Peer review | — | — | ⬜ |
@@ -150,9 +150,11 @@ Personal access tokens).
 
 ## Phase 7 — Publish to Docker Hub (#8)
 **Tasks**
-- [ ] GitHub secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`
+- [x] GitHub secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (`gh secret list` shows both)
 - [ ] Job `publish` on push to `main` only: tags `latest` and `${{ github.sha }}`
-- [ ] README: `docker pull <user>/tasks-api`
+      (written in ci.yml; it can only run after the merge → check off once
+      the run on `main` is green and `docker pull` works)
+- [x] README: `docker pull marambouchrit/tasks-api`
 
 **Verify**
 - `gh secret list` shows both secrets
