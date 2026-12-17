@@ -8,7 +8,8 @@ RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+RUN pip install -r requirements.txt \
+    && python -m pip uninstall -y pip    # pip is not needed at runtime (Trivy findings)
 
 # ---- Stage 2: runtime — only the venv and the app code, no build tools ----
 FROM python:3.12-slim AS runtime
@@ -16,6 +17,13 @@ FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH"
+
+# Security updates for Debian packages that have a fix (Trivy), and drop the
+# base image's pip: nothing is installed at runtime
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && rm -rf /var/lib/apt/lists/* \
+    && python -m pip uninstall -y pip
 
 # Unprivileged user (fixed UID so Kubernetes runAsNonRoot can verify it)
 RUN groupadd --system --gid 10001 app \
