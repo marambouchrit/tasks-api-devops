@@ -1,0 +1,37 @@
+﻿> gh run list --workflow ci.yml --branch ci/sast --limit 1
+completed	success	CI	CI	ci/sast	workflow_dispatch	50170933320	1m43s	2026-12-17T22:16:21Z
+
+> gh run view 50170933320
+
+✓ ci/sast CI · 50170933320
+Triggered via workflow_dispatch about 2 minutes ago
+
+JOBS
+✓ lint-test in 19s (ID 154718469923)
+✓ sast in 25s (ID 154718470839)
+✓ docker-build in 55s (ID 154718736135)
+✓ image-scan in 1m12s (ID 154718736359)
+
+ARTIFACTS
+coverage-report
+trivy-report
+marambouchrit~tasks-api-devops~KM0Q5I.dockerbuild
+marambouchrit~tasks-api-devops~S6LL7F.dockerbuild
+sast-reports
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/marambouchrit/tasks-api-devops/actions/runs/50170933320
+
+> gh run download 50170933320 -n sast-reports / -n trivy-report
+bandit-report.json  1370 bytes
+semgrep-report.json  1586 bytes
+trivy-report.json  1090328 bytes
+
+Trivy summary (from trivy-report.json):
+  CRITICAL: 0 (with fix: 0)
+  HIGH: 49 (with fix: 0)
+  MEDIUM: 60 (with fix: 0)
+  LOW: 68 (with fix: 0)
+  UNKNOWN: 21 (with fix: 0)
+Bandit results: 0
+Semgrep results: 0

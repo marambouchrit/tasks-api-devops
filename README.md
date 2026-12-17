@@ -18,7 +18,7 @@ Kubernetes deployment.
 | CI/CD | GitHub Actions (CI); deployment _(coming)_ |
 | Containers | Docker; Docker Compose, Docker Hub _(coming)_ |
 | Observability | Prometheus, Grafana, OpenTelemetry, Jaeger, JSON logs _(coming)_ |
-| Security | Semgrep, Bandit, Trivy (SAST), OWASP ZAP (DAST) _(coming)_ |
+| Security | Semgrep, Bandit, Trivy (SAST); OWASP ZAP (DAST) _(coming)_ |
 | Orchestration | Kubernetes (kind / minikube) _(coming)_ |
 
 ## Run locally
@@ -116,6 +116,8 @@ pull request, on every push to `main`, and manually (`workflow_dispatch`).
 |---|---|
 | `lint-test` | `ruff check .`, then `pytest` with coverage (fails under 90 %). Uploads `coverage.xml` and `pytest-report.xml` as the `coverage-report` artifact. |
 | `docker-build` | Runs after `lint-test`. Builds the image with Buildx (GitHub Actions cache), starts it, waits for `healthy`, calls `/health` and checks the user is not root. |
+| `sast` | Bandit + Semgrep on `app/` (see [Security](#security)). |
+| `image-scan` | Runs after `lint-test`. Builds the image and scans it with Trivy; fails on CRITICAL. |
 
 Both jobs are **required status checks** on `main`: a pull request cannot be
 merged while CI is red.
@@ -203,7 +205,49 @@ Image versions: `prom/prometheus:v3.16.0`, `grafana/grafana:13.3.2`,
 Jaeger. Grafana allows anonymous **read-only** access for the local demo; the
 admin login is Grafana's default (`admin` / `admin`, change it on first login).
 
-## Security _(coming)_
+## Security
+
+### SAST (static analysis, in CI)
+
+Two CI jobs in [.github/workflows/ci.yml](.github/workflows/ci.yml) scan every
+pull request and every push to `main`:
+
+| Job | Tool | Scans | Fails when | Artifact |
+|---|---|---|---|---|
+| `sast` | Bandit 1.9.4 (`bandit -r app`) | Python source in `app/` | any finding | `sast-reports` → `bandit-report.json` |
+| `sast` | Semgrep 1.190.0 (`--config p/python`) | Python source in `app/` | any finding | `sast-reports` → `semgrep-report.json` |
+| `image-scan` | Trivy (`aquasecurity/trivy-action@v0.36.0`) | the built Docker image (OS packages + Python libs) | a **CRITICAL** vulnerability | `trivy-report` → `trivy-report.json` (all severities) |
+
+Run the code scanners locally (Semgrep is installed outside the project venv,
+because its own dependencies clash with the OpenTelemetry versions we pin):
+
+```powershell
+pip install bandit
+bandit -r app                                   # Python security linter
+pipx run semgrep scan --config p/python app     # needs pipx (pip install pipx)
+gh run download <run-id> -n sast-reports        # reports from a CI run
+gh run download <run-id> -n trivy-report
+```
+
+### Findings and decisions
+
+- **Bandit, Semgrep**: 0 findings (Semgrep ran 151 rules on the 3 files of `app/`).
+- **Trivy, first scan** (before fixes): 270 vulnerabilities, 0 CRITICAL, 60 HIGH.
+  72 had a fix available; the only Python ones were in `pip` 25.0.1.
+- **Fixed** in the [Dockerfile](Dockerfile):
+  - `apt-get upgrade` in the runtime stage installs Debian security updates
+    (openssl, libc, libzstd, passwd, ...)
+  - `pip` is removed from the runtime image, since nothing is installed at
+    runtime.
+- **Trivy now**: 198 vulnerabilities in Debian 13.8 packages (0 CRITICAL,
+  49 HIGH, 60 MEDIUM, 68 LOW, 21 UNKNOWN), 0 in Python packages.
+  **None has a fixed version yet.**
+- **Accepted (justified)**: the remaining HIGH ones are in base-system packages
+  (util-linux/mount, ncurses, sqlite, systemd libs, perl-base, dpkg). The API
+  does not call them: it runs as a non-root user, with no shell use and no
+  SQLite. They will be fixed by rebuilding when Debian publishes updates.
+  The CI gate fails on CRITICAL only, so we see new criticals without being
+  blocked by issues we cannot fix yet.
 
 ## Kubernetes _(coming)_
 
