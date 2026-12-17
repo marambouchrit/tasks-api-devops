@@ -229,8 +229,25 @@ gh run download <run-id> -n sast-reports        # reports from a CI run
 gh run download <run-id> -n trivy-report
 ```
 
-**Findings**: Bandit and Semgrep: 0 findings (151 Semgrep rules on 3 files).
-Trivy: see the table below.
+### Findings and decisions
+
+- **Bandit, Semgrep**: 0 findings (Semgrep ran 151 rules on the 3 files of `app/`).
+- **Trivy, first scan** (before fixes): 270 vulnerabilities, 0 CRITICAL, 60 HIGH.
+  72 had a fix available; the only Python ones were in `pip` 25.0.1.
+- **Fixed** in the [Dockerfile](Dockerfile):
+  - `apt-get upgrade` in the runtime stage installs Debian security updates
+    (openssl, libc, libzstd, passwd, ...)
+  - `pip` is removed from the runtime image, since nothing is installed at
+    runtime.
+- **Trivy now**: 198 vulnerabilities in Debian 13.8 packages (0 CRITICAL,
+  49 HIGH, 60 MEDIUM, 68 LOW, 21 UNKNOWN), 0 in Python packages.
+  **None has a fixed version yet.**
+- **Accepted (justified)**: the remaining HIGH ones are in base-system packages
+  (util-linux/mount, ncurses, sqlite, systemd libs, perl-base, dpkg). The API
+  does not call them: it runs as a non-root user, with no shell use and no
+  SQLite. They will be fixed by rebuilding when Debian publishes updates.
+  The CI gate fails on CRITICAL only, so we see new criticals without being
+  blocked by issues we cannot fix yet.
 
 ## Kubernetes _(coming)_
 

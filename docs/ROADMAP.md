@@ -14,8 +14,8 @@ Legend: ⬜ not started · 🟨 in progress · 🟦 PR open · ✅ merged and ve
 | 2 Dockerfile | #3 | `feat/dockerfile` | ✅ merged (PR #15) |
 | 3 CI build/test | #4 | `ci/build-test` | ✅ merged (PR #16) |
 | 4 Observability | #5 | `feat/observability` | ✅ merged (PR #17) |
-| 5 Compose stack | #6 | `feat/compose-stack` | 🟦 PR open |
-| 6 SAST | #7 | `ci/sast` | ⬜ |
+| 5 Compose stack | #6 | `feat/compose-stack` | ✅ merged (PR #18) |
+| 6 SAST | #7 | `ci/sast` | 🟦 PR open |
 | 7 Docker Hub publish | #8 | `ci/docker-publish` | ⬜ |
 | 8 Kubernetes | #9 | `feat/k8s` | ⬜ |
 | 9 CD + DAST | #10 | `ci/deploy-dast` | ⬜ |
@@ -137,15 +137,16 @@ Personal access tokens).
 
 ## Phase 6 — SAST (#7)
 **Tasks**
-- [ ] CI job `sast`: Semgrep (`p/python` ruleset), Bandit (`-r app -f json`)
-- [ ] CI job `image-scan`: Trivy on the built image (fail on CRITICAL)
-- [ ] Reports uploaded as artifacts; findings fixed or justified in README
+- [x] CI job `sast`: Semgrep (`p/python` ruleset), Bandit (`-r app -f json`)
+- [x] CI job `image-scan`: Trivy on the built image (fail on CRITICAL)
+- [x] Reports uploaded as artifacts; findings fixed or justified in README
+      (Dockerfile: `apt-get upgrade` + pip removed → 270 to 198 vulns, 0 CRITICAL, 0 fixable left)
 
 **Verify**
 - `gh run list --workflow ci.yml --limit 1` → success
 - `gh run download <run-id>` contains bandit, semgrep and trivy reports
 
-**Evidence:** `docs/evidence/06-sast/` (the three reports)
+**Evidence:** `docs/evidence/06-sast/` (the three reports + `06-ci-run.txt`)
 
 ## Phase 7 — Publish to Docker Hub (#8)
 **Tasks**
