@@ -16,7 +16,7 @@ Kubernetes deployment.
 | Backend | Python 3.12, FastAPI, Uvicorn |
 | Tests / lint | pytest, pytest-cov, ruff |
 | CI/CD | GitHub Actions (CI); deployment _(coming)_ |
-| Containers | Docker; Docker Compose, Docker Hub _(coming)_ |
+| Containers | Docker, Docker Compose, Docker Hub |
 | Observability | Prometheus, Grafana, OpenTelemetry, Jaeger, JSON logs _(coming)_ |
 | Security | Semgrep, Bandit, Trivy (SAST); OWASP ZAP (DAST) _(coming)_ |
 | Orchestration | Kubernetes (kind / minikube) _(coming)_ |
@@ -107,6 +107,19 @@ docker rm -f tasks-api                                           # stop and remo
 
 `.dockerignore` keeps tests, docs, the venv and `.git` out of the build context.
 
+### Pre-built image (Docker Hub)
+
+Every merge to `main` publishes the image to Docker Hub as
+[`marambouchrit/tasks-api`](https://hub.docker.com/r/marambouchrit/tasks-api),
+with two tags: `latest` and the full commit SHA (one image per merged commit,
+so any version can be pulled again or rolled back).
+
+```powershell
+docker pull marambouchrit/tasks-api:latest
+docker run -d -p 8000:8000 --name tasks-api marambouchrit/tasks-api:latest
+curl.exe http://localhost:8000/health                            # {"status":"ok"}
+```
+
 ## Continuous integration
 
 Workflow: [.github/workflows/ci.yml](.github/workflows/ci.yml). Runs on every
@@ -118,9 +131,14 @@ pull request, on every push to `main`, and manually (`workflow_dispatch`).
 | `docker-build` | Runs after `lint-test`. Builds the image with Buildx (GitHub Actions cache), starts it, waits for `healthy`, calls `/health` and checks the user is not root. |
 | `sast` | Bandit + Semgrep on `app/` (see [Security](#security)). |
 | `image-scan` | Runs after `lint-test`. Builds the image and scans it with Trivy; fails on CRITICAL. |
+| `publish` | **Only on push to `main`** (after a merge), and only if the 4 jobs above are green. Logs in to Docker Hub and pushes `marambouchrit/tasks-api:latest` and `:<commit-sha>`. Skipped on pull requests. |
 
-Both jobs are **required status checks** on `main`: a pull request cannot be
-merged while CI is red.
+`lint-test` and `docker-build` are **required status checks** on `main`: a pull
+request cannot be merged while they are red.
+
+Docker Hub credentials are **GitHub secrets** (`DOCKERHUB_USERNAME`,
+`DOCKERHUB_TOKEN`, a Docker Hub personal access token with Read & Write). They
+are never in the repository and are masked (`***`) in the logs.
 
 ```powershell
 gh run list --workflow ci.yml --limit 5        # recent runs
