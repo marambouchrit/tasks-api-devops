@@ -1,0 +1,2 @@
+# ZAP rule overrides: <rule id> TAB <IGNORE|WARN|FAIL> TAB <reason>
+# Every IGNORE must be justified here and in README "Security".
