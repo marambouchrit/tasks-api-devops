@@ -86,4 +86,11 @@ After the user merges: mark the phase ✅ on `main` in the next branch.
   apply lost the image: same ID as Docker Hub :latest). ZAP 2 WARN fixed in
   app/security.py → 120 PASS. publish now needs deploy + dast.
 - Phase 10 (peer review): waiting for a classmate (needs their GitHub username).
-- Phases 11–13: not started.
+  The classmate reviews the Phase 12 PR (user wants a real code PR, not README).
+- Phase 11: not started.
+- Phase 12 🟦: Render free Web Service from the Docker Hub image, PORT=8000,
+  health check /health, URL https://tasks-api-l7w3.onrender.com. CI job
+  `deploy-cloud` (after publish, main only) calls secret RENDER_DEPLOY_HOOK_URL
+  with imgURL=<image>:<sha>, then polls /health. PR open (feat/cloud-deploy), keep
+  it unmerged until the classmate review. After merge: check deploy-cloud on main.
+- Phase 13: not started.

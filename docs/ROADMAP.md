@@ -21,7 +21,7 @@ Legend: ⬜ not started · 🟨 in progress · 🟦 PR open · ✅ merged and ve
 | 9 CD + DAST | #10 | `ci/deploy-dast` | ✅ merged (PR #22) |
 | 10 Peer review | — | — | ⬜ |
 | 11 README | #11 | `docs/readme` | ⬜ |
-| 12 Cloud (bonus) | #12 | `feat/cloud-deploy` | ⬜ |
+| 12 Cloud (bonus) | #12 | `feat/cloud-deploy` | 🟦 PR open |
 | 13 Report + slides | #13 | `docs/report` | ⬜ |
 
 ## Prerequisites (on your machine)
@@ -214,9 +214,14 @@ Personal access tokens).
 **Verify:** `Select-String -Path README.md -Pattern "coming"` → no matches
 
 ## Phase 12 — Cloud deploy (bonus, #12)
-- [ ] Deploy the Docker Hub image to a cloud service; public URL in README
+- [x] Deploy the Docker Hub image to a cloud service; public URL in README
+      (Render free Web Service from the Docker Hub image: https://tasks-api-l7w3.onrender.com)
+- [ ] CI job `deploy-cloud` after `publish`: Render deploy hook with this commit's image tag
+      (needs secret `RENDER_DEPLOY_HOOK_URL`; can only run after the merge → check off
+      once the run on `main` is green)
 
 **Verify:** `curl https://<public-url>/health` → ok
+(`curl.exe https://tasks-api-l7w3.onrender.com/health` → `{"status":"ok"}` → `docs/evidence/12-cloud.txt`)
 
 ## Phase 13 — Report + presentation (#13)
 - [ ] `docs/report.md` (1–2 pages): architecture, tools, observability, security,
