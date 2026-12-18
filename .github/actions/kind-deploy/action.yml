@@ -1,0 +1,59 @@
+# Shared by the `deploy` and `dast` jobs: a kind cluster only lives as long as
+# the job that created it, so each job builds its own and deploys k8s/ to it.
+name: Deploy to kind
+description: Build the image, create a kind cluster, load the image and deploy k8s/
+runs:
+  using: composite
+  steps:
+    - uses: docker/setup-buildx-action@v4
+
+    - name: Build image (code of this commit)
+      uses: docker/build-push-action@v7
+      with:
+        context: .
+        push: false
+        load: true
+        tags: tasks-api:ci
+        cache-from: type=gha
+
+    - name: Create kind cluster
+      uses: helm/kind-action@v1.15.2
+      with:
+        cluster_name: devops
+        config: k8s/kind/kind-config.yaml
+
+    - name: Load image into the cluster nodes
+      shell: bash
+      run: kind load docker-image tasks-api:ci --name devops
+
+    - name: Apply manifests with the image built above
+      shell: bash
+      run: |
+        kubectl wait --for=condition=Ready nodes --all --timeout=120s
+        # k8s/deployment.yaml points at Docker Hub :latest; CI must test this
+        # commit. The image is swapped BEFORE applying (no Docker Hub pod ever
+        # starts) and pullPolicy Never: only the image loaded by kind is used.
+        mkdir -p rendered
+        cp k8s/*.yaml rendered/
+        sed -i \
+          -e 's#image: marambouchrit/tasks-api:latest#image: tasks-api:ci#' \
+          -e 's#imagePullPolicy: IfNotPresent#imagePullPolicy: Never#' \
+          rendered/deployment.yaml
+        grep -n -E 'image:|imagePullPolicy' rendered/deployment.yaml
+        kubectl apply -f rendered/namespace.yaml
+        kubectl apply -f rendered/
+
+    - name: Wait for rollout
+      shell: bash
+      run: |
+        kubectl -n tasks-api rollout status deploy/tasks-api --timeout=180s
+        kubectl -n tasks-api get pods -o wide
+        kubectl -n tasks-api get svc
+
+    - name: Debug on failure
+      if: failure()
+      shell: bash
+      run: |
+        kubectl -n tasks-api describe pods || true
+        kubectl -n tasks-api logs deploy/tasks-api --tail=50 || true
+        kubectl get events -A --sort-by=.lastTimestamp | tail -30 || true

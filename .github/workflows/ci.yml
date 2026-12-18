@@ -159,12 +159,66 @@ jobs:
           name: trivy-report
           path: trivy-report.json
 
+  deploy:
+    name: deploy
+    runs-on: ubuntu-latest
+    needs: [docker-build, image-scan]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Deploy to kind
+        uses: ./.github/actions/kind-deploy
+
+      - name: Smoke test through the Service
+        run: |
+          kubectl -n tasks-api port-forward svc/tasks-api 8080:80 &
+          sleep 5
+          curl -fsS http://localhost:8080/health
+          echo
+          curl -fsS -X POST http://localhost:8080/tasks \
+            -H 'Content-Type: application/json' -d '{"title":"deployed by CI"}'
+          echo
+
+  dast:
+    name: dast
+    runs-on: ubuntu-latest
+    needs: deploy
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Deploy to kind
+        uses: ./.github/actions/kind-deploy
+
+      - name: Port-forward the API to localhost:8080
+        run: |
+          kubectl -n tasks-api port-forward svc/tasks-api 8080:80 > port-forward.log 2>&1 &
+          for i in $(seq 1 15); do
+            curl -fsS http://localhost:8080/health && break
+            sleep 2
+          done
+          echo
+          curl -fsS http://localhost:8080/openapi.json | head -c 200
+          echo
+          # ZAP runs as another user in its container and writes its reports here
+          chmod a+w "$GITHUB_WORKSPACE"
+
+      # The ZAP container runs with --network=host, so it reaches localhost:8080
+      - name: OWASP ZAP API scan (fails on any alert not justified in .zap/rules.tsv)
+        uses: zaproxy/action-api-scan@v0.10.0
+        with:
+          target: http://localhost:8080/openapi.json
+          format: openapi
+          rules_file_name: .zap/rules.tsv
+          fail_action: true
+          allow_issue_writing: false
+          artifact_name: zap-report
+
   publish:
     name: publish
     runs-on: ubuntu-latest
     # Only after a merge to main, and only if every check above is green
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [lint-test, docker-build, sast, image-scan]
+    needs: [lint-test, docker-build, sast, image-scan, deploy, dast]
     steps:
       - uses: actions/checkout@v7
 

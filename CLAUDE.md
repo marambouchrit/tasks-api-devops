@@ -76,8 +76,14 @@ After the user merges: mark the phase ✅ on `main` in the next branch.
   Note: don't pip install semgrep into .venv, it bumps pinned OpenTelemetry deps.
 - Phase 7 ✅: merged via PR #20. Job `publish` (push to main only) pushes
   `marambouchrit/tasks-api:latest` + `:<sha>`; run on main green, docker pull OK.
-- Phase 8 🟦: k8s/ manifests (ns with PSA restricted, configmap, 2-replica
-  deployment, ClusterIP svc 80→8000), kind config in `k8s/kind/` (not k8s/,
-  so `kubectl apply -f k8s/` skips it). Apply namespace.yaml first. PR open (feat/k8s).
+- Phase 8 ✅: merged via PR #21. k8s/ manifests (ns with PSA restricted, configmap,
+  2-replica deployment, ClusterIP svc 80→8000), kind config in `k8s/kind/` (not k8s/,
+  so `kubectl apply -f k8s/` skips it). Apply namespace.yaml first.
   Note: local port 8080 is taken by Oracle TNS listener → port-forward 8081.
-- Phases 9–13: not started.
+- Phase 9 🟦: jobs `deploy` + `dast` (composite action .github/actions/kind-deploy,
+  helm/kind-action v1.15.2, zaproxy/action-api-scan v0.10.0, fail_action true).
+  CI renders image `tasks-api:ci` + pullPolicy Never BEFORE apply (set image after
+  apply lost the image: same ID as Docker Hub :latest). ZAP 2 WARN fixed in
+  app/security.py → 120 PASS. publish now needs deploy + dast. PR open
+  (ci/deploy-dast). After merge: check run on main, user screenshot 09-pipeline.png.
+- Phases 10–13: not started.

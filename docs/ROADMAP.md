@@ -17,8 +17,8 @@ Legend: ⬜ not started · 🟨 in progress · 🟦 PR open · ✅ merged and ve
 | 5 Compose stack | #6 | `feat/compose-stack` | ✅ merged (PR #18) |
 | 6 SAST | #7 | `ci/sast` | ✅ merged (PR #19) |
 | 7 Docker Hub publish | #8 | `ci/docker-publish` | ✅ merged (PR #20) |
-| 8 Kubernetes | #9 | `feat/k8s` | 🟦 PR open |
-| 9 CD + DAST | #10 | `ci/deploy-dast` | ⬜ |
+| 8 Kubernetes | #9 | `feat/k8s` | ✅ merged (PR #21) |
+| 9 CD + DAST | #10 | `ci/deploy-dast` | 🟦 PR open |
 | 10 Peer review | — | — | ⬜ |
 | 11 README | #11 | `docs/readme` | ⬜ |
 | 12 Cloud (bonus) | #12 | `feat/cloud-deploy` | ⬜ |
@@ -184,15 +184,18 @@ Personal access tokens).
 
 ## Phase 9 — CD to kind + DAST (#10)
 **Tasks**
-- [ ] CI job `deploy`: `helm/kind-action`, `kind load docker-image`, `kubectl apply`, rollout status
-- [ ] Job `dast`: port-forward, OWASP ZAP API scan against `/openapi.json`
-- [ ] Upload ZAP HTML report as artifact; fix or document findings
+- [x] CI job `deploy`: `helm/kind-action`, `kind load docker-image`, `kubectl apply`, rollout status
+      (shared steps in `.github/actions/kind-deploy/`; CI deploys the image of the commit)
+- [x] Job `dast`: port-forward, OWASP ZAP API scan against `/openapi.json`
+- [x] Upload ZAP HTML report as artifact; fix or document findings
+      (2 WARN fixed with security headers in `app/security.py` → 120 PASS, 0 WARN, 0 FAIL)
 
 **Verify**
-- Latest workflow run on `main`: all jobs green, including `deploy` and `dast`
-- Artifact `zap-report` downloadable
+- [ ] Latest workflow run on `main`: all jobs green, including `deploy` and `dast`
+      (green on the branch: run 50384324419; check off after the merge)
+- [x] Artifact `zap-report` downloadable (`gh run download 50384324419 -n zap-report`)
 
-**Evidence:** `docs/evidence/09-zap-report.html`, `09-pipeline.png`
+**Evidence:** `docs/evidence/09-zap-report.html`, `09-ci-run.txt`, `09-pipeline.png` (screenshot after merge)
 
 ## Phase 10 — Peer review
 **Tasks**
