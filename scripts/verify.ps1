@@ -204,11 +204,6 @@ if (Should-Run 12) {
     Check-Evidence 12 @('12-cloud.txt')
 }
 
-# ---------------- Phase 13: report ----------------
-if (Should-Run 13) {
-    Check-File 13 docs/report.md
-}
-
 # ---------------- Summary ----------------
 $results | Format-Table Phase, Result, Check, Detail -AutoSize -Wrap
 $results | Group-Object Phase | ForEach-Object {

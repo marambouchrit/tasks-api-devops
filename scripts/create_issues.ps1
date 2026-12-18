@@ -29,8 +29,7 @@ $issues = @(
     @("Kubernetes manifests and local deploy (kind/minikube)", "kubernetes"),
     @("CD: deploy to kind in CI and run OWASP ZAP DAST", "ci,security,kubernetes"),
     @("Documentation: complete README", "docs"),
-    @("Bonus: deploy to a cloud service", "bonus"),
-    @("Final report and presentation", "docs")
+    @("Bonus: deploy to a cloud service", "bonus")
 )
 
 foreach ($issue in $issues) {

@@ -17,7 +17,6 @@ that says `Closes #<number>` in its description.
 | 10 | CD: deploy to kind in CI and run OWASP ZAP DAST | `ci/deploy-dast` | ci, security, kubernetes |
 | 11 | Documentation: complete README | `docs/readme` | docs |
 | 12 | Bonus: deploy to a cloud service | `feat/cloud-deploy` | bonus |
-| 13 | Final report and presentation | `docs/report` | docs |
 
 ## Acceptance criteria
 
@@ -69,7 +68,3 @@ that says `Closes #<number>` in its description.
 
 **#12 Cloud (bonus)**
 - Service reachable on a public URL.
-
-**#13 Report**
-- 1–2 page report: architecture, tools, observability, security, Kubernetes,
-  lessons learned. Slides for a 10-minute presentation.
