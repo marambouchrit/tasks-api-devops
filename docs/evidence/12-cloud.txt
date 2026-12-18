@@ -21,3 +21,23 @@ x-content-type-options: nosniff
 > curl.exe https://tasks-api-l7w3.onrender.com/docs (Swagger UI)
 HTTP 200
 
+
+=== CI on main after merging PR #24: run 50398572610 (deploy-cloud re-run once the secret was set) ===
+✓ main CI · 50398572610
+Triggered via push about 5 minutes ago
+
+JOBS
+✓ deploy-cloud in 1m4s (ID 155498502345)
+✓ lint-test in 20s (ID 155498502347)
+✓ sast in 21s (ID 155498502994)
+✓ docker-build in 28s (ID 155498503731)
+✓ image-scan in 34s (ID 155498503896)
+✓ dast in 2m23s (ID 155498503960)
+✓ publish in 29s (ID 155498504004)
+✓ deploy in 1m34s (ID 155498504048)
+
+> deploy-cloud log
+{"deploy":{"id":"dep-dcir0phksfps739efkjg"}}
+deploy requested for docker.io/marambouchrit/tasks-api:221f5ae9de811b40030766ca798915811a65c2b9
+{"status":"ok"}
+public URL healthy: https://tasks-api-l7w3.onrender.com

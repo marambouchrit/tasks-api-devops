@@ -35,6 +35,12 @@ COPY --chown=app:app app/ ./app/
 
 USER 10001
 
+# Commit the image was built from, shown by GET /version. CI passes
+# --build-arg GIT_SHA=<sha>; local builds keep "dev". Declared late so a new
+# SHA only rebuilds this tiny layer.
+ARG GIT_SHA=dev
+ENV GIT_SHA=${GIT_SHA}
+
 EXPOSE 8000
 
 # python:slim has no curl, so the healthcheck uses the Python standard library

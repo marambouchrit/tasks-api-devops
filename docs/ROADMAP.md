@@ -19,9 +19,9 @@ Legend: ⬜ not started · 🟨 in progress · 🟦 PR open · ✅ merged and ve
 | 7 Docker Hub publish | #8 | `ci/docker-publish` | ✅ merged (PR #20) |
 | 8 Kubernetes | #9 | `feat/k8s` | ✅ merged (PR #21) |
 | 9 CD + DAST | #10 | `ci/deploy-dast` | ✅ merged (PR #22) |
-| 10 Peer review | — | — | ⬜ |
+| 10 Peer review | — | — | ✅ done (review on PR #26, given on Azza-chr#28) |
 | 11 README | #11 | `docs/readme` | ⬜ |
-| 12 Cloud (bonus) | #12 | `feat/cloud-deploy` | 🟦 PR open |
+| 12 Cloud (bonus) | #12, #25 | `feat/cloud-deploy`, `feat/version-endpoint` | ✅ merged (PR #24); #25 🟦 PR open |
 | 13 Report + slides | #13 | `docs/report` | ⬜ |
 
 ## Prerequisites (on your machine)
@@ -199,14 +199,16 @@ Personal access tokens).
 
 ## Phase 10 — Peer review
 **Tasks**
-- [ ] Add a classmate as reviewer on at least one PR; review at least one of theirs
-- [ ] Comments are specific, constructive, respectful (what, why, suggestion)
-- [ ] Respond to and resolve review comments on your PR
+- [x] Add a classmate as reviewer on at least one PR; review at least one of theirs
+      (Azza-chr reviewed PR #26; I reviewed Azza-chr/devops-project#28)
+- [x] Comments are specific, constructive, respectful (what, why, suggestion)
+      (file + line, labelled suggestion/question, code suggestion for the missing test)
+- [x] Respond to and resolve review comments on your PR (2 replies, line comment resolved)
 
 **Verify**
 - `gh pr list --state all --search "reviewed-by:@me"` (your reviews) and the PR page of yours shows a classmate review
 
-**Evidence:** `docs/evidence/10-review-given.png`, `10-review-received.png`
+**Evidence:** `docs/evidence/10-review-given.txt` (exported from the GitHub API), `10-review-received.png`
 
 ## Phase 11 — README (#11)
 - [ ] No "_(coming)_" left; badges; architecture diagram; every command tested
@@ -216,9 +218,10 @@ Personal access tokens).
 ## Phase 12 — Cloud deploy (bonus, #12)
 - [x] Deploy the Docker Hub image to a cloud service; public URL in README
       (Render free Web Service from the Docker Hub image: https://tasks-api-l7w3.onrender.com)
-- [ ] CI job `deploy-cloud` after `publish`: Render deploy hook with this commit's image tag
-      (needs secret `RENDER_DEPLOY_HOOK_URL`; can only run after the merge → check off
-      once the run on `main` is green)
+- [x] CI job `deploy-cloud` after `publish`: Render deploy hook with this commit's image tag
+      (run 50398572610 on `main` green, once the secret `RENDER_DEPLOY_HOOK_URL` was set)
+- [ ] Follow-up #25 (`feat/version-endpoint`): `GET /version` + `deploy-cloud` waits until
+      the public URL runs this commit (PR kept open for the Phase 10 classmate review)
 
 **Verify:** `curl https://<public-url>/health` → ok
 (`curl.exe https://tasks-api-l7w3.onrender.com/health` → `{"status":"ok"}` → `docs/evidence/12-cloud.txt`)

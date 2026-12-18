@@ -235,6 +235,7 @@ jobs:
         with:
           context: .
           push: true
+          build-args: GIT_SHA=${{ github.sha }}
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/tasks-api:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/tasks-api:${{ github.sha }}
@@ -267,15 +268,19 @@ jobs:
           echo
           echo "deploy requested for $IMAGE:$GITHUB_SHA"
 
-      - name: Wait until the public URL is healthy
+      - name: Wait until the public URL runs this commit
         run: |
-          # Free instances may be asleep (about 1 min to wake up); Render keeps
-          # the old instance serving until the new one passes /health
-          sleep 60
-          for i in $(seq 1 20); do
-            if curl -fsS -m 60 "$CLOUD_URL/health"; then
-              echo; echo "public URL healthy: $CLOUD_URL"; exit 0
+          # Render keeps the old instance serving until the new one passes
+          # /health, so /health alone does not prove the new version is live:
+          # wait until /version reports this commit (max ~10 min; a free
+          # instance may also need ~1 min to wake up)
+          for i in $(seq 1 40); do
+            live=$(curl -fsS -m 60 "$CLOUD_URL/version" | jq -r .commit || true)
+            echo "attempt $i: live commit = ${live:-no answer}"
+            if [ "$live" = "$GITHUB_SHA" ]; then
+              curl -fsS "$CLOUD_URL/health"
+              echo; echo "$CLOUD_URL runs $GITHUB_SHA"; exit 0
             fi
             sleep 15
           done
-          echo "::error::$CLOUD_URL/health did not answer"; exit 1
+          echo "::error::$CLOUD_URL does not run $GITHUB_SHA after 10 min"; exit 1

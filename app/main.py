@@ -1,5 +1,6 @@
 """Tasks API - a small CRUD REST service used for the DevOps project."""
 
+import os
 from threading import Lock
 
 from fastapi import FastAPI, HTTPException, status
@@ -89,6 +90,12 @@ def _not_found(task_id: int) -> HTTPException:
 def health() -> dict[str, str]:
     """Liveness/readiness probe used by Docker and Kubernetes."""
     return {"status": "ok"}
+
+
+@app.get("/version", tags=["ops"])
+def version() -> dict[str, str]:
+    """App version and the Git commit the image was built from (CI build arg)."""
+    return {"version": app.version, "commit": os.getenv("GIT_SHA", "dev")}
 
 
 @app.get("/tasks", response_model=list[Task], tags=["tasks"])
