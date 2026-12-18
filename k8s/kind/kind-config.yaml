@@ -1,0 +1,9 @@
+# kind cluster used locally (and in CI, Phase 9).
+# Kept in a subfolder so `kubectl apply -f k8s/` does not try to apply it:
+# this is a kind config, not a Kubernetes object.
+#   kind create cluster --name devops --config k8s/kind/kind-config.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+  - role: worker

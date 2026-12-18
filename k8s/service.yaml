@@ -1,0 +1,17 @@
+# Stable in-cluster address that load-balances over the ready pods.
+# Reach it from the host with: kubectl -n tasks-api port-forward svc/tasks-api 8080:80
+apiVersion: v1
+kind: Service
+metadata:
+  name: tasks-api
+  namespace: tasks-api
+  labels:
+    app.kubernetes.io/name: tasks-api
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: tasks-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
