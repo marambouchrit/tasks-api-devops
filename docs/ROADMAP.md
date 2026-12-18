@@ -21,7 +21,7 @@ Legend: ⬜ not started · 🟨 in progress · 🟦 PR open · ✅ merged and ve
 | 9 CD + DAST | #10 | `ci/deploy-dast` | ✅ merged (PR #22) |
 | 10 Peer review | — | — | ⬜ |
 | 11 README | #11 | `docs/readme` | ⬜ |
-| 12 Cloud (bonus) | #12 | `feat/cloud-deploy` | 🟦 PR open |
+| 12 Cloud (bonus) | #12, #25 | `feat/cloud-deploy`, `feat/version-endpoint` | ✅ merged (PR #24); #25 🟦 PR open |
 | 13 Report + slides | #13 | `docs/report` | ⬜ |
 
 ## Prerequisites (on your machine)
@@ -216,9 +216,10 @@ Personal access tokens).
 ## Phase 12 — Cloud deploy (bonus, #12)
 - [x] Deploy the Docker Hub image to a cloud service; public URL in README
       (Render free Web Service from the Docker Hub image: https://tasks-api-l7w3.onrender.com)
-- [ ] CI job `deploy-cloud` after `publish`: Render deploy hook with this commit's image tag
-      (needs secret `RENDER_DEPLOY_HOOK_URL`; can only run after the merge → check off
-      once the run on `main` is green)
+- [x] CI job `deploy-cloud` after `publish`: Render deploy hook with this commit's image tag
+      (run 50398572610 on `main` green, once the secret `RENDER_DEPLOY_HOOK_URL` was set)
+- [ ] Follow-up #25 (`feat/version-endpoint`): `GET /version` + `deploy-cloud` waits until
+      the public URL runs this commit (PR kept open for the Phase 10 classmate review)
 
 **Verify:** `curl https://<public-url>/health` → ok
 (`curl.exe https://tasks-api-l7w3.onrender.com/health` → `{"status":"ok"}` → `docs/evidence/12-cloud.txt`)
