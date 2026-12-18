@@ -1,46 +1,97 @@
 # Tasks API — DevOps Project
 
 [![CI](https://github.com/marambouchrit/tasks-api-devops/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/marambouchrit/tasks-api-devops/actions/workflows/ci.yml)
+[![Docker pulls](https://img.shields.io/docker/pulls/marambouchrit/tasks-api)](https://hub.docker.com/r/marambouchrit/tasks-api)
+[![Image size](https://img.shields.io/docker/image-size/marambouchrit/tasks-api/latest)](https://hub.docker.com/r/marambouchrit/tasks-api)
+[![Python](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
+[![Live on Render](https://img.shields.io/badge/live-tasks--api--l7w3.onrender.com-46e3b7)](https://tasks-api-l7w3.onrender.com/docs)
 
-A small CRUD REST API (FastAPI) used to practise DevOps end to end:
-version control, CI/CD, containerization, observability, security scanning and
-Kubernetes deployment.
+A small CRUD REST API (FastAPI) used to practise DevOps end to end: Git workflow,
+CI/CD, containerization, observability, security scanning (SAST and DAST),
+Kubernetes and a cloud deployment.
 
-> Status: Phase 3, backend API, Docker image and CI pipeline. Sections marked
-> _(coming)_ will be filled in by later pull requests.
+**Live:** https://tasks-api-l7w3.onrender.com/docs (free plan: the first request
+after 15 min of inactivity takes about 1 minute).
+
+## Contents
+
+- [Architecture](#architecture)
+- [Tech stack](#tech-stack)
+- [Run locally](#run-locally) · [Run the tests](#run-the-tests) · [API](#api)
+- [Docker](#docker) · [Continuous integration](#continuous-integration)
+- [Observability](#observability) · [Security](#security)
+- [Kubernetes](#kubernetes) · [Cloud deployment](#cloud-deployment)
+- [Project workflow](#project-workflow)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    dev["Developer<br/>branch + pull request"] --> gha
+
+    subgraph gha["GitHub Actions: ci.yml"]
+        direction LR
+        lint["lint-test<br/>ruff + pytest"] --> build["docker-build<br/>+ smoke test"]
+        lint --> scan["image-scan<br/>Trivy"]
+        sast["sast<br/>Bandit + Semgrep"]
+        build --> deploy["deploy<br/>kind cluster"]
+        scan --> deploy
+        deploy --> dast["dast<br/>OWASP ZAP"]
+        dast --> publish["publish<br/>main only"]
+        sast --> publish
+        publish --> dcloud["deploy-cloud<br/>main only"]
+    end
+
+    publish -->|":latest + :sha"| hub[("Docker Hub<br/>marambouchrit/tasks-api")]
+    dcloud -->|"deploy hook<br/>waits for /version = sha"| render["Render<br/>public URL"]
+    hub --> render
+    hub -->|"local deploy"| k8s["Kubernetes (kind)<br/>2 replicas + Service"]
+
+    subgraph obs["Observability: docker compose"]
+        api["Tasks API<br/>FastAPI"] -->|"/metrics"| prom["Prometheus"]
+        prom --> graf["Grafana<br/>dashboard"]
+        api -->|"OTLP traces"| jaeger["Jaeger"]
+        api -->|"JSON logs"| logs["stdout"]
+    end
+```
+
+- Every change goes through a **pull request**. `main` is protected: a PR is
+  required, and `lint-test` and `docker-build` must be green.
+- Every job builds the image from the **same commit and Dockerfile** (shared
+  GitHub Actions build cache). It is tested on kind and scanned by ZAP before
+  `publish` pushes it, and Render then runs exactly the tag of that commit.
 
 ## Tech stack
 
 | Area | Tools |
 |---|---|
-| Backend | Python 3.12, FastAPI, Uvicorn |
-| Tests / lint | pytest, pytest-cov, ruff |
-| CI/CD | GitHub Actions (CI); deployment _(coming)_ |
-| Containers | Docker, Docker Compose, Docker Hub |
-| Observability | Prometheus, Grafana, OpenTelemetry, Jaeger, JSON logs _(coming)_ |
-| Security | Semgrep, Bandit, Trivy (SAST); OWASP ZAP (DAST) _(coming)_ |
-| Orchestration | Kubernetes (kind / minikube) _(coming)_ |
+| Backend | Python 3.12, FastAPI, Uvicorn (in-memory storage) |
+| Tests / lint | pytest, pytest-cov (90 % minimum in CI), ruff |
+| CI/CD | GitHub Actions: lint, test, build, scans, kind deploy, DAST, Docker Hub publish, Render deploy |
+| Containers | Docker (multi-stage, non-root), Docker Compose, Docker Hub |
+| Observability | Prometheus, Grafana, OpenTelemetry + Jaeger, JSON logs |
+| Security | Bandit, Semgrep (SAST), Trivy (image), OWASP ZAP (DAST), security headers |
+| Orchestration | Kubernetes on kind (local and in CI) |
+| Cloud | Render (free Web Service, Docker Hub image) |
 
 ## Run locally
 
-Requires Python 3.12+.
+Requires Python 3.12+. Windows PowerShell:
 
-```bash
+```powershell
 python -m venv .venv
-# Windows PowerShell
 .venv\Scripts\Activate.ps1
-# Linux / macOS
-source .venv/bin/activate
-
 pip install -r requirements-dev.txt
 uvicorn app.main:app --reload --port 8000
 ```
+
+On Linux / macOS, activate with `source .venv/bin/activate` instead.
 
 Interactive API docs: http://localhost:8000/docs
 
 ## Run the tests
 
-```bash
+```powershell
 pytest --cov=app --cov-report=term-missing
 ruff check .
 ```
@@ -63,29 +114,34 @@ Task body:
 { "title": "Buy milk", "description": "2 litres", "done": false }
 ```
 
-### Examples
+### Examples (Windows PowerShell)
 
-```bash
-curl -X POST http://localhost:8000/tasks \
-  -H "Content-Type: application/json" \
-  -d '{"title": "Buy milk", "description": "2 litres"}'
-
-curl http://localhost:8000/tasks
-curl http://localhost:8000/tasks/1
-curl "http://localhost:8000/tasks?done=false"
-
-curl -X PUT http://localhost:8000/tasks/1 \
-  -H "Content-Type: application/json" \
-  -d '{"title": "Buy milk", "description": "2 litres", "done": true}'
-
-curl -X DELETE http://localhost:8000/tasks/1
-```
-
-PowerShell equivalent:
+Reads with `curl.exe` (the real curl; in PowerShell `curl` is an alias of
+`Invoke-WebRequest`). Writes with `Invoke-RestMethod`, because Windows PowerShell
+5.1 breaks the double quotes of a JSON body passed to `curl.exe`.
 
 ```powershell
-Invoke-RestMethod -Method Post -Uri http://localhost:8000/tasks `
-  -ContentType "application/json" -Body '{"title":"Buy milk"}'
+$api = "http://localhost:8000"
+
+Invoke-RestMethod -Method Post -Uri "$api/tasks" -ContentType "application/json" `
+  -Body '{"title": "Buy milk", "description": "2 litres"}'
+
+curl.exe "$api/tasks"
+curl.exe "$api/tasks/1"
+curl.exe "$api/tasks?done=false"
+
+Invoke-RestMethod -Method Put -Uri "$api/tasks/1" -ContentType "application/json" `
+  -Body '{"title": "Buy milk", "description": "2 litres", "done": true}'
+
+curl.exe -i -X DELETE "$api/tasks/1"    # HTTP/1.1 204 No Content
+curl.exe -i "$api/tasks/1"              # HTTP/1.1 404 Not Found
+```
+
+Linux / macOS (bash):
+
+```bash
+curl -X POST http://localhost:8000/tasks -H "Content-Type: application/json" \
+  -d '{"title": "Buy milk", "description": "2 litres"}'
 ```
 
 ## Docker
@@ -213,6 +269,7 @@ clicking needed.
 ```powershell
 docker compose up -d --build     # start the 4 services
 docker compose ps                # api, prometheus, grafana, jaeger -> running
+curl.exe http://localhost:8000/health   # wait until it answers (a few seconds after "up")
 .\scripts\load.ps1               # send demo traffic (50 rounds; -Rounds 200 for more)
 docker compose down              # stop and remove
 ```
@@ -389,5 +446,18 @@ they are lost on every restart or deploy.
 
 ## Project workflow
 
-Work is tracked in GitHub Issues/Projects (see [docs/ISSUES.md](docs/ISSUES.md)).
-Each issue is done on its own branch and merged through a reviewed pull request.
+- **Issues**: every piece of work is a GitHub issue (list and acceptance criteria
+  in [docs/ISSUES.md](docs/ISSUES.md)), tracked on the public Project board
+  "Tasks API DevOps".
+- **One issue = one branch = one pull request**: branches like `feat/...`, `ci/...`,
+  `docs/...`. Commits follow Conventional Commits (`feat:`, `fix:`, `ci:`, `docs:`).
+  Every PR description has `Closes #N`, a summary and how it was tested.
+- **Protected `main`**: no direct push (admins included). A PR is required, and
+  the `lint-test` and `docker-build` checks must be green before merging.
+- **Peer review**: a classmate reviewed PR #26 (`GET /version`); the review
+  comments were answered and resolved. In return, one of the classmate's pull
+  requests was reviewed with specific, labelled suggestions.
+- **Proof**: [docs/ROADMAP.md](docs/ROADMAP.md) lists each phase with its checks;
+  [docs/evidence/](docs/evidence/) holds the outputs and screenshots, and
+  `.\scripts\verify.ps1` re-checks everything (`-Phase N` for one phase,
+  `-Runtime` to also run Docker / kubectl).

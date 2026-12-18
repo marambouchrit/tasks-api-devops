@@ -85,15 +85,14 @@ After the user merges: mark the phase ✅ on `main` in the next branch.
   CI renders image `tasks-api:ci` + pullPolicy Never BEFORE apply (set image after
   apply lost the image: same ID as Docker Hub :latest). ZAP 2 WARN fixed in
   app/security.py → 120 PASS. publish now needs deploy + dast.
-- Phase 10 ✅: classmate Azza-chr (collaborator) reviewed PR #26 (2 points, both
-  misreadings, answered + resolved); user reviewed Azza-chr/devops-project#28
-  (COMMENTED). Evidence 10-review-given.txt (API export), 10-review-received.png.
-  Never write the classmate's review for the user (fake peer review).
-- Phase 11: not started.
+- Phase 10 ✅: review received from Azza-chr on PR #26 (2 points, answered and
+  resolved); review given by the user on Azza-chr/devops-project#28.
+  Evidence 10-review-given.txt (API export), 10-review-received.png.
+- Phase 11 🟦: README rewritten top (badges, Mermaid architecture, contents),
+  PowerShell API examples, every command run (11-readme-commands.txt). PR open (docs/readme).
 - Phase 12 ✅: merged via PR #24. Render free Web Service from the Docker Hub image,
   PORT=8000, health check /health, URL https://tasks-api-l7w3.onrender.com. CI job
   `deploy-cloud` (after publish, main only) calls secret RENDER_DEPLOY_HOOK_URL
   with imgURL=<image>:<sha>; green on main (run 50398572610).
-  Follow-up #25 🟦: GIT_SHA build arg → GET /version; deploy-cloud waits until
-  /version == github.sha.
-- Phase 13: not started.
+  Follow-up #25 ✅ (PR #26): GIT_SHA build arg → GET /version; deploy-cloud waits
+  until /version == github.sha (run 50405983019 green).

@@ -20,9 +20,8 @@ Legend: ⬜ not started · 🟨 in progress · 🟦 PR open · ✅ merged and ve
 | 8 Kubernetes | #9 | `feat/k8s` | ✅ merged (PR #21) |
 | 9 CD + DAST | #10 | `ci/deploy-dast` | ✅ merged (PR #22) |
 | 10 Peer review | — | — | ✅ done (review on PR #26, given on Azza-chr#28) |
-| 11 README | #11 | `docs/readme` | ⬜ |
-| 12 Cloud (bonus) | #12, #25 | `feat/cloud-deploy`, `feat/version-endpoint` | ✅ merged (PR #24); #25 🟦 PR open |
-| 13 Report + slides | #13 | `docs/report` | ⬜ |
+| 11 README | #11 | `docs/readme` | 🟦 PR open |
+| 12 Cloud (bonus) | #12, #25 | `feat/cloud-deploy`, `feat/version-endpoint` | ✅ merged (PR #24, PR #26) |
 
 ## Prerequisites (on your machine)
 
@@ -211,7 +210,9 @@ Personal access tokens).
 **Evidence:** `docs/evidence/10-review-given.txt` (exported from the GitHub API), `10-review-received.png`
 
 ## Phase 11 — README (#11)
-- [ ] No "_(coming)_" left; badges; architecture diagram; every command tested
+- [x] No "_(coming)_" left; badges; architecture diagram; every command tested
+      (badges: CI, Docker pulls, image size, Python, live URL; Mermaid architecture
+      diagram; commands rewritten for PowerShell and run → `docs/evidence/11-readme-commands.txt`)
 
 **Verify:** `Select-String -Path README.md -Pattern "coming"` → no matches
 
@@ -220,15 +221,8 @@ Personal access tokens).
       (Render free Web Service from the Docker Hub image: https://tasks-api-l7w3.onrender.com)
 - [x] CI job `deploy-cloud` after `publish`: Render deploy hook with this commit's image tag
       (run 50398572610 on `main` green, once the secret `RENDER_DEPLOY_HOOK_URL` was set)
-- [ ] Follow-up #25 (`feat/version-endpoint`): `GET /version` + `deploy-cloud` waits until
-      the public URL runs this commit (PR kept open for the Phase 10 classmate review)
+- [x] Follow-up #25 (`feat/version-endpoint`, PR #26): `GET /version` + `deploy-cloud` waits
+      until the public URL runs this commit (run 50405983019: 404 twice, then `ac2ab81…`)
 
 **Verify:** `curl https://<public-url>/health` → ok
 (`curl.exe https://tasks-api-l7w3.onrender.com/health` → `{"status":"ok"}` → `docs/evidence/12-cloud.txt`)
-
-## Phase 13 — Report + presentation (#13)
-- [ ] `docs/report.md` (1–2 pages): architecture, tools, observability, security,
-      Kubernetes, lessons learned, with evidence screenshots
-- [ ] Slides for 10 minutes + demo script; prepare Q&A answers
-
-**Verify:** report exists and every evidence file it references exists

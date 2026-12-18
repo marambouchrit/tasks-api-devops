@@ -41,3 +41,26 @@ JOBS
 deploy requested for docker.io/marambouchrit/tasks-api:221f5ae9de811b40030766ca798915811a65c2b9
 {"status":"ok"}
 public URL healthy: https://tasks-api-l7w3.onrender.com
+
+=== After merging PR #26 (GET /version): run 50405983019 on main, deploy-cloud waits for the new commit ===
+JOBS
+✓ lint-test in 16s (ID 155520199009)
+✓ sast in 21s (ID 155520199446)
+✓ docker-build in 29s (ID 155520373974)
+✓ image-scan in 41s (ID 155520374060)
+✓ deploy in 1m35s (ID 155520749358)
+✓ dast in 2m16s (ID 155521554971)
+✓ publish in 24s (ID 155522801003)
+✓ deploy-cloud in 35s (ID 155523049788)
+> deploy-cloud log
+{"deploy":{"id":"dep-dcirn4d9el5s739ms9sg"}}
+deploy requested for docker.io/marambouchrit/tasks-api:ac2ab81ba1bf5498b52a94978af47acc271619ad
+curl: (22) The requested URL returned error: 404
+attempt 1: live commit = no answer
+curl: (22) The requested URL returned error: 404
+attempt 2: live commit = no answer
+attempt 3: live commit = ac2ab81ba1bf5498b52a94978af47acc271619ad
+{"status":"ok"}
+https://tasks-api-l7w3.onrender.com runs ac2ab81ba1bf5498b52a94978af47acc271619ad
+> curl.exe https://tasks-api-l7w3.onrender.com/version
+{"version":"1.0.0","commit":"ac2ab81ba1bf5498b52a94978af47acc271619ad"}
