@@ -184,7 +184,8 @@ if (Should-Run 9) {
 
 # ---------------- Phase 10: peer review ----------------
 if (Should-Run 10) {
-    Check-Evidence 10 @('10-review-given.png', '10-review-received.png')
+    # review given: exported from the GitHub API (gh api .../pulls/<n>/reviews)
+    Check-Evidence 10 @('10-review-given.txt', '10-review-received.png')
 }
 
 # ---------------- Phase 11: README ----------------

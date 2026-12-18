@@ -1,0 +1,27 @@
+﻿Review GIVEN by marambouchrit on a classmate's PR (Azza-chr/devops-project#28)
+source: gh api repos/Azza-chr/devops-project/pulls/28/reviews  (saved 2026-12-18 23:52 +01:00)
+
+author: marambouchrit
+state: COMMENTED
+submitted: 2026-12-18T22:51:42Z
+url: https://github.com/Azza-chr/devops-project/pull/28#pullrequestreview-6419321120
+
+Thanks Azza, this is a small, focused fix with a clear description, and it makes the error path consistent with the success path (line 105 already sets X-Request-ID). Being able to match a 500 that a user sees with the exact log line is really useful for debugging. 👍
+
+1. suggestion — tests/test_api.py, line 93 (test_unhandled_error_returns_500_and_is_logged)
+The PR changes the 500 response, but no test checks the new header, so a future refactor could remove it without CI noticing. Since the goal is to connect the response with the logs, the test could check that the header and the logged request_id are the same value:
+
+    request_id = response.headers["x-request-id"]
+    error = next(r for r in caplog.records if r.levelname == "ERROR")
+    assert error.extra_fields["request_id"] == request_id
+
+2. question — app/main.py, line 141 (/error), outside the scope of this PR
+/error is public and always returns 500. In production, anyone could call it in a loop to fill the logs with errors. Is it only meant for the demo? If so, you could hide it (include_in_schema=False) or only enable it with an environment variable. Not blocking, maybe a separate issue.
+
+3. question — PR description
+Is there an issue to link? Adding "Closes #N" would close it automatically on merge.
+
+Nice work overall. Only point 1 is worth changing in this PR.
+
+> gh search prs --reviewed-by=@me
+Azza-chr/devops-project	28	open	fix: return X-Request-ID on error responses		2026-12-18T22:51:42Z

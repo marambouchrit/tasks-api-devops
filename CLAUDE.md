@@ -85,10 +85,10 @@ After the user merges: mark the phase ✅ on `main` in the next branch.
   CI renders image `tasks-api:ci` + pullPolicy Never BEFORE apply (set image after
   apply lost the image: same ID as Docker Hub :latest). ZAP 2 WARN fixed in
   app/security.py → 120 PASS. publish now needs deploy + dast.
-- Phase 10 (peer review): waiting for a classmate (needs their GitHub username).
-  User wants a real code PR reviewed (not README). PR #24 was merged without review,
-  so the classmate reviews the issue #25 PR (feat/version-endpoint): DO NOT merge
-  it before the classmate review.
+- Phase 10 ✅: classmate Azza-chr (collaborator) reviewed PR #26 (2 points, both
+  misreadings, answered + resolved); user reviewed Azza-chr/devops-project#28
+  (COMMENTED). Evidence 10-review-given.txt (API export), 10-review-received.png.
+  Never write the classmate's review for the user (fake peer review).
 - Phase 11: not started.
 - Phase 12 ✅: merged via PR #24. Render free Web Service from the Docker Hub image,
   PORT=8000, health check /health, URL https://tasks-api-l7w3.onrender.com. CI job
