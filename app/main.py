@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel, Field
 
 from app.observability import setup_observability
+from app.security import setup_security
 
 app = FastAPI(
     title="Tasks API",
@@ -13,6 +14,7 @@ app = FastAPI(
     description="A minimal CRUD API for managing tasks.",
 )
 setup_observability(app)
+setup_security(app)
 
 
 class TaskIn(BaseModel):
