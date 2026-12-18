@@ -1,0 +1,9 @@
+# Everything for the Tasks API lives in its own namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tasks-api
+  labels:
+    app.kubernetes.io/part-of: tasks-api
+    # Pod Security Admission: reject pods that are not locked down
+    pod-security.kubernetes.io/enforce: restricted

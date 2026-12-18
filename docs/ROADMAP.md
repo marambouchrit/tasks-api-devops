@@ -16,8 +16,8 @@ Legend: ⬜ not started · 🟨 in progress · 🟦 PR open · ✅ merged and ve
 | 4 Observability | #5 | `feat/observability` | ✅ merged (PR #17) |
 | 5 Compose stack | #6 | `feat/compose-stack` | ✅ merged (PR #18) |
 | 6 SAST | #7 | `ci/sast` | ✅ merged (PR #19) |
-| 7 Docker Hub publish | #8 | `ci/docker-publish` | 🟦 PR open |
-| 8 Kubernetes | #9 | `feat/k8s` | ⬜ |
+| 7 Docker Hub publish | #8 | `ci/docker-publish` | ✅ merged (PR #20) |
+| 8 Kubernetes | #9 | `feat/k8s` | 🟦 PR open |
 | 9 CD + DAST | #10 | `ci/deploy-dast` | ⬜ |
 | 10 Peer review | — | — | ⬜ |
 | 11 README | #11 | `docs/readme` | ⬜ |
@@ -151,9 +151,9 @@ Personal access tokens).
 ## Phase 7 — Publish to Docker Hub (#8)
 **Tasks**
 - [x] GitHub secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (`gh secret list` shows both)
-- [ ] Job `publish` on push to `main` only: tags `latest` and `${{ github.sha }}`
-      (written in ci.yml; it can only run after the merge → check off once
-      the run on `main` is green and `docker pull` works)
+- [x] Job `publish` on push to `main` only: tags `latest` and `${{ github.sha }}`
+      (run 50179643053 on `main` green incl. `publish`; clean `docker pull`
+      of both tags works → `07-dockerhub-pull.txt`)
 - [x] README: `docker pull marambouchrit/tasks-api`
 
 **Verify**
@@ -164,19 +164,21 @@ Personal access tokens).
 
 ## Phase 8 — Kubernetes (#9)
 **Tasks**
-- [ ] `k8s/namespace.yaml`, `configmap.yaml`, `deployment.yaml`
+- [x] `k8s/namespace.yaml`, `configmap.yaml`, `deployment.yaml`
       (2 replicas, liveness/readiness on `/health`, requests/limits,
       `prometheus.io/scrape` annotations, non-root securityContext),
       `service.yaml`
-- [ ] `k8s/kind-config.yaml`; README "Kubernetes" section
+- [x] `k8s/kind/kind-config.yaml` (subfolder so `kubectl apply -f k8s/` skips it);
+      README "Kubernetes" section
 
 **Verify**
-- `kind create cluster --name devops --config k8s/kind-config.yaml`
-- `kubectl apply -f k8s/` then
+- `kind create cluster --name devops --config k8s/kind/kind-config.yaml`
+- `kubectl apply -f k8s/namespace.yaml; kubectl apply -f k8s/` then
   `kubectl -n tasks-api rollout status deploy/tasks-api` → successfully rolled out
 - `kubectl -n tasks-api get pods` → 2/2 Running
 - `kubectl -n tasks-api port-forward svc/tasks-api 8080:80` +
   `curl http://localhost:8080/health` → ok
+  (8081 used locally: 8080 is taken by an Oracle TNS listener)
 
 **Evidence:** `docs/evidence/08-k8s.txt` (get pods/svc output)
 

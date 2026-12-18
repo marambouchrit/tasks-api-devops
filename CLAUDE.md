@@ -74,7 +74,10 @@ After the user merges: mark the phase ✅ on `main` in the next branch.
 - Phase 6 ✅: merged via PR #19. CI jobs `sast` (bandit 1.9.4, semgrep 1.190.0)
   and `image-scan` (trivy-action v0.36.0, fails on CRITICAL); 0 CRITICAL, 0 fixable.
   Note: don't pip install semgrep into .venv, it bumps pinned OpenTelemetry deps.
-- Phase 7 🟦: job `publish` (push to main only, needs all 4 jobs) pushes
-  `marambouchrit/tasks-api:latest` + `:<sha>`; secrets set. PR open
-  (ci/docker-publish). After merge: check run on main, `docker pull`, screenshot.
-- Phases 8–13: not started.
+- Phase 7 ✅: merged via PR #20. Job `publish` (push to main only) pushes
+  `marambouchrit/tasks-api:latest` + `:<sha>`; run on main green, docker pull OK.
+- Phase 8 🟦: k8s/ manifests (ns with PSA restricted, configmap, 2-replica
+  deployment, ClusterIP svc 80→8000), kind config in `k8s/kind/` (not k8s/,
+  so `kubectl apply -f k8s/` skips it). Apply namespace.yaml first. PR open (feat/k8s).
+  Note: local port 8080 is taken by Oracle TNS listener → port-forward 8081.
+- Phases 9–13: not started.

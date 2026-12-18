@@ -267,7 +267,45 @@ gh run download <run-id> -n trivy-report
   The CI gate fails on CRITICAL only, so we see new criticals without being
   blocked by issues we cannot fix yet.
 
-## Kubernetes _(coming)_
+## Kubernetes
+
+Manifests in [k8s/](k8s/), tested on a local [kind](https://kind.sigs.k8s.io/)
+cluster (one control-plane and one worker node).
+
+| File | What it creates |
+|------|-----------------|
+| [namespace.yaml](k8s/namespace.yaml) | Namespace `tasks-api`, with Pod Security `restricted` enforced |
+| [configmap.yaml](k8s/configmap.yaml) | `LOG_LEVEL`, `OTEL_SERVICE_NAME` as environment variables |
+| [deployment.yaml](k8s/deployment.yaml) | 2 replicas of `marambouchrit/tasks-api:latest` |
+| [service.yaml](k8s/service.yaml) | ClusterIP Service, port 80 → container port 8000 |
+| [kind/kind-config.yaml](k8s/kind/kind-config.yaml) | The kind cluster (in a subfolder: it is not a Kubernetes object, so `kubectl apply -f k8s/` must not pick it up) |
+
+What the Deployment includes:
+- **Probes** on `/health`: the *readiness* probe keeps a pod out of the Service
+  until it answers, and the *liveness* probe restarts it if it stops answering.
+- **Resources**: requests `50m` CPU / `96Mi`, limits `250m` CPU / `256Mi`.
+- **Security**: runs as UID 10001 (`runAsNonRoot`), read-only root filesystem,
+  no privilege escalation, all Linux capabilities dropped, `RuntimeDefault`
+  seccomp, no service-account token mounted.
+- **Prometheus annotations** (`prometheus.io/scrape: "true"`, port `8000`,
+  path `/metrics`) so a Prometheus running in the cluster can find the pods.
+
+Deploy locally (needs Docker Desktop, `kind` and `kubectl`):
+
+```powershell
+kind create cluster --name devops --config k8s/kind/kind-config.yaml
+kubectl apply -f k8s/namespace.yaml     # first: the other objects live in it
+kubectl apply -f k8s/
+kubectl -n tasks-api rollout status deploy/tasks-api
+kubectl -n tasks-api get pods           # 2 pods, 1/1 Running
+
+kubectl -n tasks-api port-forward svc/tasks-api 8080:80
+# in another terminal:
+curl.exe http://localhost:8080/health   # {"status":"ok"}
+```
+
+If port 8080 is already used on your machine, choose another local port
+(e.g. `8081:80`). Delete the cluster with `kind delete cluster --name devops`.
 
 ## Project workflow
 

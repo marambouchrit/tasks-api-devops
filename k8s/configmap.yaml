@@ -1,0 +1,13 @@
+# Non-secret settings, injected into the pods as environment variables.
+# OTEL_EXPORTER_OTLP_ENDPOINT is left unset: there is no Jaeger in the
+# cluster, so spans are created but not exported (see app/observability.py).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tasks-api-config
+  namespace: tasks-api
+  labels:
+    app.kubernetes.io/name: tasks-api
+data:
+  LOG_LEVEL: "INFO"
+  OTEL_SERVICE_NAME: "tasks-api"

@@ -1,0 +1,50 @@
+﻿> gh run view 50179643053   (CI on main after merging PR #20)
+
+✓ main CI · 50179643053
+Triggered via push about 10 minutes ago
+
+JOBS
+✓ lint-test in 17s (ID 154748823284)
+✓ sast in 26s (ID 154748823715)
+✓ docker-build in 28s (ID 154749008702)
+✓ image-scan in 35s (ID 154749008720)
+✓ publish in 24s (ID 154749544800)
+
+> docker rmi -f (remove every local marambouchrit/tasks-api image first)
+Untagged: marambouchrit/tasks-api:725a2dbfc535cf3cb2cb70d95afe64f8e783294b
+Untagged: marambouchrit/tasks-api:latest
+Deleted: sha256:3365d3bfb966f5eeca18cdaa9dea2bfe55133541b5267827bde52ec70f6b5dba
+> docker images marambouchrit/tasks-api
+IMAGE   ID             DISK USAGE   CONTENT SIZE   EXTRA
+
+> docker pull marambouchrit/tasks-api:latest
+
+latest: Pulling from marambouchrit/tasks-api
+Digest: sha256:3365d3bfb966f5eeca18cdaa9dea2bfe55133541b5267827bde52ec70f6b5dba
+Status: Downloaded newer image for marambouchrit/tasks-api:latest
+docker.io/marambouchrit/tasks-api:latest
+
+> docker pull marambouchrit/tasks-api:725a2dbfc535cf3cb2cb70d95afe64f8e783294b
+725a2dbfc535cf3cb2cb70d95afe64f8e783294b: Pulling from marambouchrit/tasks-api
+Digest: sha256:3365d3bfb966f5eeca18cdaa9dea2bfe55133541b5267827bde52ec70f6b5dba
+Status: Downloaded newer image for marambouchrit/tasks-api:725a2dbfc535cf3cb2cb70d95afe64f8e783294b
+docker.io/marambouchrit/tasks-api:725a2dbfc535cf3cb2cb70d95afe64f8e783294b
+
+> docker images marambouchrit/tasks-api
+IMAGE                                                              ID             DISK USAGE   CONTENT SIZE   EXTRA
+marambouchrit/tasks-api:725a2dbfc535cf3cb2cb70d95afe64f8e783294b   3365d3bfb966        297MB         70.6MB        
+marambouchrit/tasks-api:latest                                     3365d3bfb966        297MB         70.6MB        
+
+> docker run -d -p 8001:8000 --name tasks-api-hub marambouchrit/tasks-api:latest   (8000 is used by the compose stack)
+b99c69281200ea60f69be6122d0d2e192a44bf6c8097ae6dd1a15526d0ebf1e3
+> docker inspect --format {{.State.Health.Status}} tasks-api-hub
+healthy
+> curl.exe http://localhost:8001/health
+{"status":"ok"}
+
+> docker exec tasks-api-hub whoami
+app
+> docker rm -f tasks-api-hub
+tasks-api-hub
+
+
