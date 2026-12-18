@@ -195,7 +195,12 @@ if (Should-Run 11) {
 
 # ---------------- Phase 12: cloud ----------------
 if (Should-Run 12) {
-    Add-Result 12 'public URL /health' 'SKIP' 'manual check: curl.exe https://<url>/health'
+    $cloudUrl = 'https://tasks-api-l7w3.onrender.com'
+    Check-Workflows 12 'RENDER_DEPLOY_HOOK_URL' 'Render deploy hook in CI'
+    Check-Contains 12 README.md ([regex]::Escape($cloudUrl)) 'public URL in README'
+    # Free Render instances sleep when idle: allow ~1 min to wake up
+    Check-Command 12 "public URL /health ($cloudUrl)" { curl.exe -fsS -m 90 "$cloudUrl/health" }
+    Check-Evidence 12 @('12-cloud.txt')
 }
 
 # ---------------- Phase 13: report ----------------

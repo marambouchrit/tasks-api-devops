@@ -239,3 +239,43 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/tasks-api:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/tasks-api:${{ github.sha }}
           cache-from: type=gha
+
+  deploy-cloud:
+    name: deploy-cloud
+    runs-on: ubuntu-latest
+    # Only after publish, so the image tagged with this commit exists on Docker Hub
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: publish
+    environment:
+      name: render
+      url: https://tasks-api-l7w3.onrender.com
+    env:
+      CLOUD_URL: https://tasks-api-l7w3.onrender.com
+    steps:
+      - name: Trigger Render deploy of this commit's image
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          IMAGE: docker.io/marambouchrit/tasks-api
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::secret RENDER_DEPLOY_HOOK_URL is not set"; exit 1
+          fi
+          # Render deploys the tag given in imgURL (URL-encoded) for this deploy
+          # only; the hook URL already contains ?key=..., so append with &
+          img=$(printf '%s:%s' "$IMAGE" "$GITHUB_SHA" | sed -e 's#/#%2F#g' -e 's#:#%3A#g')
+          curl -fsS -X POST "${HOOK}&imgURL=${img}"
+          echo
+          echo "deploy requested for $IMAGE:$GITHUB_SHA"
+
+      - name: Wait until the public URL is healthy
+        run: |
+          # Free instances may be asleep (about 1 min to wake up); Render keeps
+          # the old instance serving until the new one passes /health
+          sleep 60
+          for i in $(seq 1 20); do
+            if curl -fsS -m 60 "$CLOUD_URL/health"; then
+              echo; echo "public URL healthy: $CLOUD_URL"; exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::$CLOUD_URL/health did not answer"; exit 1

@@ -134,9 +134,10 @@ pull request, on every push to `main`, and manually (`workflow_dispatch`).
 | `deploy` | Runs after `docker-build` and `image-scan`. Creates a kind cluster (`helm/kind-action`), `kind load docker-image` of the image built from this commit, `kubectl apply` of [k8s/](k8s/), waits for the rollout, then calls `/health` and `POST /tasks` through the Service (see [Kubernetes](#kubernetes)). |
 | `dast` | Runs after `deploy`. Deploys to its own kind cluster the same way, port-forwards the Service and runs an **OWASP ZAP API scan** (see [Security](#security)). Uploads the `zap-report` artifact. |
 | `publish` | **Only on push to `main`** (after a merge), and only if all the jobs above are green. Logs in to Docker Hub and pushes `marambouchrit/tasks-api:latest` and `:<commit-sha>`. Skipped on pull requests. |
+| `deploy-cloud` | **Only on push to `main`**, after `publish`. Calls the Render deploy hook (secret `RENDER_DEPLOY_HOOK_URL`) to deploy the image tagged with this commit, then waits until the public `/health` answers (see [Cloud deployment](#cloud-deployment)). |
 
 Pipeline: `lint-test` → `docker-build` + `image-scan` (with `sast` in parallel) →
-`deploy` → `dast` → `publish` (main only).
+`deploy` → `dast` → `publish` → `deploy-cloud` (the last two on main only).
 
 `deploy` and `dast` share the steps in
 [.github/actions/kind-deploy/action.yml](.github/actions/kind-deploy/action.yml).
@@ -347,6 +348,37 @@ curl.exe http://localhost:8080/health   # {"status":"ok"}
 
 If port 8080 is already used on your machine, choose another local port
 (e.g. `8081:80`). Delete the cluster with `kind delete cluster --name devops`.
+
+## Cloud deployment
+
+The API runs publicly on [Render](https://render.com) (free plan):
+**https://tasks-api-l7w3.onrender.com**
+
+```powershell
+curl.exe https://tasks-api-l7w3.onrender.com/health    # {"status":"ok"}
+curl.exe https://tasks-api-l7w3.onrender.com/tasks
+# Swagger UI: https://tasks-api-l7w3.onrender.com/docs
+```
+
+How it is set up:
+- The Render **Web Service** runs the **Docker Hub image** (`docker.io/marambouchrit/tasks-api`,
+  "Existing Image"). Render does not build anything: it runs exactly the image CI
+  built, scanned and published.
+- `PORT=8000` environment variable: Render's default port is 10000, but the
+  container listens on 8000.
+- **Health check path** `/health`: Render only sends traffic to a new version once
+  it answers, so deploys have no downtime.
+- **Continuous deployment**: Render does not redeploy by itself when an image is
+  pushed. After `publish`, the CI job `deploy-cloud` calls the **deploy hook**
+  with `imgURL=docker.io/marambouchrit/tasks-api:<commit-sha>`, so Render
+  deploys exactly the image of that commit. Then it checks the public `/health`.
+  The hook URL contains a key, so it is stored only as the GitHub secret
+  `RENDER_DEPLOY_HOOK_URL`.
+
+Limits of the free plan: the service **sleeps after 15 min without traffic**,
+and the first request after that takes up to about 1 minute. It runs on
+0.1 CPU / 512 MB and one instance. Tasks are kept in memory (no database), so
+they are lost on every restart or deploy.
 
 ## Project workflow
 

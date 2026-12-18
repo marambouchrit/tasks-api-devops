@@ -1,0 +1,23 @@
+﻿Render Web Service 'tasks-api' (Free, image docker.io/marambouchrit/tasks-api:latest, PORT=8000, health check /health)
+checked on 2026-12-18 22:59 +01:00
+
+> curl.exe https://tasks-api-l7w3.onrender.com/health
+{"status":"ok"}
+HTTP 200 in 0.442495s
+
+> curl.exe -X POST https://tasks-api-l7w3.onrender.com/tasks -d @task.json
+{"title":"created on Render","description":"","done":false,"id":1}
+HTTP 201
+
+> curl.exe https://tasks-api-l7w3.onrender.com/tasks
+[{"title":"created on Render","description":"","done":false,"id":1}]
+HTTP 200
+
+> security headers (GET /health, -D -)
+HTTP/1.1 200 OK
+cross-origin-resource-policy: same-origin
+x-content-type-options: nosniff
+
+> curl.exe https://tasks-api-l7w3.onrender.com/docs (Swagger UI)
+HTTP 200
+
