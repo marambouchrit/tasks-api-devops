@@ -21,3 +21,6 @@ Thumbs.db
 # Secrets
 .env
 .claude/settings.local.json
+
+# CI-rendered k8s manifests
+rendered/

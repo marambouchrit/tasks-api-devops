@@ -26,13 +26,22 @@ runs:
       shell: bash
       run: kind load docker-image tasks-api:ci --name devops
 
-    - name: Apply manifests and use the image built above
+    - name: Apply manifests with the image built above
       shell: bash
       run: |
-        kubectl apply -f k8s/namespace.yaml
-        kubectl apply -f k8s/
-        # k8s/ points at Docker Hub :latest; CI must test this commit instead
-        kubectl -n tasks-api set image deploy/tasks-api tasks-api=tasks-api:ci
+        kubectl wait --for=condition=Ready nodes --all --timeout=120s
+        # k8s/deployment.yaml points at Docker Hub :latest; CI must test this
+        # commit. The image is swapped BEFORE applying (no Docker Hub pod ever
+        # starts) and pullPolicy Never: only the image loaded by kind is used.
+        mkdir -p rendered
+        cp k8s/*.yaml rendered/
+        sed -i \
+          -e 's#image: marambouchrit/tasks-api:latest#image: tasks-api:ci#' \
+          -e 's#imagePullPolicy: IfNotPresent#imagePullPolicy: Never#' \
+          rendered/deployment.yaml
+        grep -n -E 'image:|imagePullPolicy' rendered/deployment.yaml
+        kubectl apply -f rendered/namespace.yaml
+        kubectl apply -f rendered/
 
     - name: Wait for rollout
       shell: bash
