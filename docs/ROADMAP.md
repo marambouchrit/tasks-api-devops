@@ -20,7 +20,7 @@ Legend: ⬜ not started · 🟨 in progress · 🟦 PR open · ✅ merged and ve
 | 8 Kubernetes | #9 | `feat/k8s` | ✅ merged (PR #21) |
 | 9 CD + DAST | #10 | `ci/deploy-dast` | ✅ merged (PR #22) |
 | 10 Peer review | — | — | ✅ done (review on PR #26, given on Azza-chr#28) |
-| 11 README | #11 | `docs/readme` | 🟦 PR open |
+| 11 README | #11 | `docs/readme` | ✅ merged (PR #27) |
 | 12 Cloud (bonus) | #12, #25 | `feat/cloud-deploy`, `feat/version-endpoint` | ✅ merged (PR #24, PR #26) |
 
 ## Prerequisites (on your machine)
@@ -213,6 +213,8 @@ Personal access tokens).
 - [x] No "_(coming)_" left; badges; architecture diagram; every command tested
       (badges: CI, Docker pulls, image size, Python, live URL; Mermaid architecture
       diagram; commands rewritten for PowerShell and run → `docs/evidence/11-readme-commands.txt`)
+- [x] Merged via PR #27; CI on `main` green 8/8 (run 50409434327), public `/version`
+      reports the merge commit `6637014…`
 
 **Verify:** `Select-String -Path README.md -Pattern "coming"` → no matches
 

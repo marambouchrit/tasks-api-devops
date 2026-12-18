@@ -88,8 +88,9 @@ After the user merges: mark the phase ✅ on `main` in the next branch.
 - Phase 10 ✅: review received from Azza-chr on PR #26 (2 points, answered and
   resolved); review given by the user on Azza-chr/devops-project#28.
   Evidence 10-review-given.txt (API export), 10-review-received.png.
-- Phase 11 🟦: README rewritten top (badges, Mermaid architecture, contents),
-  PowerShell API examples, every command run (11-readme-commands.txt). PR open (docs/readme).
+- Phase 11 ✅: merged via PR #27. README rewritten top (badges, Mermaid architecture,
+  contents), PowerShell API examples, every command run (11-readme-commands.txt).
+  Run 50409434327 on main 8/8 green.
 - Phase 12 ✅: merged via PR #24. Render free Web Service from the Docker Hub image,
   PORT=8000, health check /health, URL https://tasks-api-l7w3.onrender.com. CI job
   `deploy-cloud` (after publish, main only) calls secret RENDER_DEPLOY_HOOK_URL
