@@ -80,10 +80,10 @@ After the user merges: mark the phase ✅ on `main` in the next branch.
   2-replica deployment, ClusterIP svc 80→8000), kind config in `k8s/kind/` (not k8s/,
   so `kubectl apply -f k8s/` skips it). Apply namespace.yaml first.
   Note: local port 8080 is taken by Oracle TNS listener → port-forward 8081.
-- Phase 9 🟦: jobs `deploy` + `dast` (composite action .github/actions/kind-deploy,
+- Phase 9 ✅: merged via PR #22, run 50387380238 on main 7/7 green. Jobs `deploy` + `dast` (composite action .github/actions/kind-deploy,
   helm/kind-action v1.15.2, zaproxy/action-api-scan v0.10.0, fail_action true).
   CI renders image `tasks-api:ci` + pullPolicy Never BEFORE apply (set image after
   apply lost the image: same ID as Docker Hub :latest). ZAP 2 WARN fixed in
-  app/security.py → 120 PASS. publish now needs deploy + dast. PR open
-  (ci/deploy-dast). After merge: check run on main, user screenshot 09-pipeline.png.
-- Phases 10–13: not started.
+  app/security.py → 120 PASS. publish now needs deploy + dast.
+- Phase 10 (peer review): waiting for a classmate (needs their GitHub username).
+- Phases 11–13: not started.

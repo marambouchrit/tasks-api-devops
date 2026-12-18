@@ -18,7 +18,7 @@ Legend: ⬜ not started · 🟨 in progress · 🟦 PR open · ✅ merged and ve
 | 6 SAST | #7 | `ci/sast` | ✅ merged (PR #19) |
 | 7 Docker Hub publish | #8 | `ci/docker-publish` | ✅ merged (PR #20) |
 | 8 Kubernetes | #9 | `feat/k8s` | ✅ merged (PR #21) |
-| 9 CD + DAST | #10 | `ci/deploy-dast` | 🟦 PR open |
+| 9 CD + DAST | #10 | `ci/deploy-dast` | ✅ merged (PR #22) |
 | 10 Peer review | — | — | ⬜ |
 | 11 README | #11 | `docs/readme` | ⬜ |
 | 12 Cloud (bonus) | #12 | `feat/cloud-deploy` | ⬜ |
@@ -191,11 +191,11 @@ Personal access tokens).
       (2 WARN fixed with security headers in `app/security.py` → 120 PASS, 0 WARN, 0 FAIL)
 
 **Verify**
-- [ ] Latest workflow run on `main`: all jobs green, including `deploy` and `dast`
-      (green on the branch: run 50384324419; check off after the merge)
+- [x] Latest workflow run on `main`: all jobs green, including `deploy` and `dast`
+      (run 50387380238 after merging PR #22: 7/7 green incl. `publish` → `09-pipeline.png`)
 - [x] Artifact `zap-report` downloadable (`gh run download 50384324419 -n zap-report`)
 
-**Evidence:** `docs/evidence/09-zap-report.html`, `09-ci-run.txt`, `09-pipeline.png` (screenshot after merge)
+**Evidence:** `docs/evidence/09-zap-report.html`, `09-ci-run.txt`, `09-pipeline.png`
 
 ## Phase 10 — Peer review
 **Tasks**
