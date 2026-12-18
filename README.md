@@ -131,7 +131,20 @@ pull request, on every push to `main`, and manually (`workflow_dispatch`).
 | `docker-build` | Runs after `lint-test`. Builds the image with Buildx (GitHub Actions cache), starts it, waits for `healthy`, calls `/health` and checks the user is not root. |
 | `sast` | Bandit + Semgrep on `app/` (see [Security](#security)). |
 | `image-scan` | Runs after `lint-test`. Builds the image and scans it with Trivy; fails on CRITICAL. |
-| `publish` | **Only on push to `main`** (after a merge), and only if the 4 jobs above are green. Logs in to Docker Hub and pushes `marambouchrit/tasks-api:latest` and `:<commit-sha>`. Skipped on pull requests. |
+| `deploy` | Runs after `docker-build` and `image-scan`. Creates a kind cluster (`helm/kind-action`), `kind load docker-image` of the image built from this commit, `kubectl apply` of [k8s/](k8s/), waits for the rollout, then calls `/health` and `POST /tasks` through the Service (see [Kubernetes](#kubernetes)). |
+| `dast` | Runs after `deploy`. Deploys to its own kind cluster the same way, port-forwards the Service and runs an **OWASP ZAP API scan** (see [Security](#security)). Uploads the `zap-report` artifact. |
+| `publish` | **Only on push to `main`** (after a merge), and only if all the jobs above are green. Logs in to Docker Hub and pushes `marambouchrit/tasks-api:latest` and `:<commit-sha>`. Skipped on pull requests. |
+
+Pipeline: `lint-test` → `docker-build` + `image-scan` (with `sast` in parallel) →
+`deploy` → `dast` → `publish` (main only).
+
+`deploy` and `dast` share the steps in
+[.github/actions/kind-deploy/action.yml](.github/actions/kind-deploy/action.yml).
+A kind cluster only lives as long as the job that created it, so `dast` cannot
+reuse the cluster from `deploy` and creates its own. In CI the Deployment uses
+the image just built (`tasks-api:ci`, `imagePullPolicy: Never`) instead of
+`marambouchrit/tasks-api:latest`. That way the pipeline tests the code of the
+commit, not the last published image.
 
 `lint-test` and `docker-build` are **required status checks** on `main`: a pull
 request cannot be merged while they are red.
@@ -266,6 +279,34 @@ gh run download <run-id> -n trivy-report
   SQLite. They will be fixed by rebuilding when Debian publishes updates.
   The CI gate fails on CRITICAL only, so we see new criticals without being
   blocked by issues we cannot fix yet.
+
+### DAST (dynamic analysis, in CI)
+
+The `dast` job attacks the **running** API, deployed on kind, with the
+[OWASP ZAP](https://www.zaproxy.org/) API scan (`zaproxy/action-api-scan@v0.10.0`,
+ZAP 2.17.1). ZAP reads `/openapi.json` to learn every endpoint and parameter,
+then runs its passive and active rules against them (SQL injection, path
+traversal, command injection, SSTI, XXE, ...).
+
+- **Gate**: `fail_action: true`, so the job fails on any WARN or FAIL alert that is
+  not set to IGNORE in [.zap/rules.tsv](.zap/rules.tsv). That file is empty: no
+  rule is ignored.
+- **Report**: the `zap-report` artifact (`report_html.html`, `.md`, `.json`).
+- **First scan**: 118 PASS, 2 WARN:
+  - *X-Content-Type-Options Header Missing* [10021]
+  - *Cross-Origin-Resource-Policy Header Missing* [90004]
+- **Fixed** in [app/security.py](app/security.py): a middleware adds
+  `X-Content-Type-Options: nosniff` and `Cross-Origin-Resource-Policy: same-origin`
+  to every response (tested in `tests/test_security.py`).
+- **Now**: **120 PASS, 0 WARN, 0 FAIL**. The report lists 3 *informational*
+  items, which are not vulnerabilities:
+  - "Client Error response code": the 4xx answers to ZAP's malformed inputs.
+    That is the validation working.
+  - "Storable / Non-Storable Content": a note about caching.
+
+```powershell
+gh run download <run-id> -n zap-report   # report_html.html, report_md.md, report_json.json
+```
 
 ## Kubernetes
 

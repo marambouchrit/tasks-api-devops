@@ -1,2 +1,4 @@
 # ZAP rule overrides: <rule id> TAB <IGNORE|WARN|FAIL> TAB <reason>
 # Every IGNORE must be justified here and in README "Security".
+# No rule is ignored: the 2 WARN alerts of the first scan (10021, 90004) were
+# fixed in app/security.py.
